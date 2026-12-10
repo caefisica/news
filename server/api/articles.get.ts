@@ -33,7 +33,7 @@ export default defineEventHandler(async (event) => {
     bindings.push(pattern, pattern);
   }
 
-  sql += ` ORDER BY a.published_at DESC LIMIT ? OFFSET ?`;
+  sql += ` ORDER BY a.published_at DESC, a.id DESC LIMIT ? OFFSET ?`;
   bindings.push(pageSize, offset);
 
   const { results } = await DB.prepare(sql)

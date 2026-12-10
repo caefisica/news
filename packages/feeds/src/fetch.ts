@@ -117,9 +117,10 @@ function collectItemNodes(value: unknown, tagName: string, result: unknown[][]):
 function rootElement(parsed: unknown): { name: string; value: unknown } | undefined {
   if (!Array.isArray(parsed)) return undefined;
 
+  // Whitespace around processing instructions is parsed as a top-level "#text" node.
   for (const node of parsed) {
     if (!isXmlObject(node)) continue;
-    const root = Object.entries(node).find(([key]) => key !== ":@" && !key.startsWith("?"));
+    const root = Object.entries(node).find(([key]) => key !== ":@" && !/^[?#]/u.test(key));
     if (root) return { name: root[0], value: root[1] };
   }
 

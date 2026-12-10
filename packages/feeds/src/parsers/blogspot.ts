@@ -10,5 +10,8 @@ export function blogspotParser(item: RawItem): NormalizedArticle {
       ?.replace(/No comments?:/iu, "")
       ?.trim() ?? null;
 
-  return { ...base, description: cleaned || base.description };
+  // Blogger writes the author as "noreply@blogger.com (Name)".
+  const author = base.author?.replace(/^noreply@blogger\.com \((.+)\)$/u, "$1") ?? null;
+
+  return { ...base, author, description: cleaned || base.description };
 }

@@ -9,8 +9,8 @@ Dates are Unix seconds.
 
 ## `GET /api/articles`
 
-Returns one page of articles, newest first (`published_at DESC`). Articles with
-no date come last. A page holds 20 articles.
+Returns one page of articles, newest first (`published_at DESC`, then
+`id DESC`). Articles with no date come last. A page holds 20 articles.
 
 | Parameter   | Meaning                                                                                                                                       |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |

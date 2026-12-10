@@ -164,7 +164,21 @@ const atom = `<?xml version="1.0" encoding="UTF-8"?>
   </entry>
 </feed>`;
 
+// Naukas sends a stylesheet instruction and a line break before the root element.
+const stylesheet = `<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/feed.xsl"?>
+<!-- generator -->
+<rss version="2.0">
+  <channel>
+    <item>
+      <title>Styled item</title>
+      <link>https://example.org/styled</link>
+    </item>
+  </channel>
+</rss>`;
+
 const routes: Record<string, string> = {
+  "/stylesheet": stylesheet,
   "/wordpress": wordpress,
   "/gobpe": gobpe,
   "/entity-boundaries": entityBoundaries,
@@ -235,6 +249,14 @@ describe("gobpe parser", () => {
     expect(db.prepare("SELECT title FROM articles").all()).toEqual([
       { title: "Sismo de magnitud 5 sacude Arequipa" },
     ]);
+  });
+});
+
+describe("blogspot parser", () => {
+  it("keeps only the name of a Blogger author", () => {
+    const item = { author: "noreply@blogger.com (Cooperación San Marcos)" };
+
+    expect(parseItem(item, "blogspot").author).toBe("Cooperación San Marcos");
   });
 });
 
@@ -380,6 +402,12 @@ describe("WordPress feed", () => {
 });
 
 describe("fetchFeed", () => {
+  it("finds the root past a stylesheet instruction, comments and whitespace", async () => {
+    await expect(fetchFeed(`${base}/stylesheet`)).resolves.toMatchObject([
+      { title: "Styled item" },
+    ]);
+  });
+
   it("rejects on an HTTP error", async () => {
     await expect(fetchFeed(`${base}/missing`)).rejects.toThrow("código 404");
   });
