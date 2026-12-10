@@ -36,7 +36,7 @@ run. It prints one line per source.
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `bun install --frozen-lockfile` | Installs the dependencies from `bun.lock` without resolving.                                                                       |
 | `bun run dev`                   | Builds and serves the app locally.                                                                                                 |
-| `bun run build`                 | Builds Nuxt and prepares the worker for deployment.                                                                                |
+| `bun run build`                 | Builds the app and both workers, so a build the deploy cannot read fails here.                                                     |
 | `bun run types`                 | Generates the runtime and binding types in `.cloudflare/types` for the app and workers, and the Nuxt types.                        |
 | `bun run typecheck`             | Regenerates the types and checks the app, `packages/feeds`, the workers, `test` and `scripts`.                                     |
 | `bun run test`                  | Regenerates the types and runs the tests with Vitest.                                                                              |
