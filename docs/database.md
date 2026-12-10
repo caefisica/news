@@ -75,7 +75,7 @@ bun run db:migrate:local
 bun run db:migrate
 ```
 
-The first command applies them to the local database in `.wrangler/state`. The
+The first command applies them to the local database in `.cloudflare/state`. The
 second applies them to the remote database and needs the credentials in
 [deployment](deployment.md#secrets). Both go through
 [`scripts/migrate.ts`](../scripts/migrate.ts), which runs

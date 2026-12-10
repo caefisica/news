@@ -20,7 +20,7 @@ await Bun.write(
 // Use the local state shared by `bun run dev` and `bun run db:migrate:local`.
 const { env, dispose } = await getPlatformProxy<{ DB: D1Database }>({
   configPath,
-  persist: { path: ".wrangler/state/v3" },
+  persist: { path: ".cloudflare/state/v3" },
   remoteBindings: false,
 });
 

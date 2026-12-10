@@ -21,7 +21,7 @@ serves the result with local bindings. It rebuilds when something changes in
 `app`, `server` or `packages/feeds/src`
 ([`wrangler.config.ts`](../wrangler.config.ts)).
 
-The local database lives in `.wrangler/state`, which Git ignores.
+The local database lives in `.cloudflare/state`, which Git ignores.
 `db:migrate:local`, `ingest` and `dev` share it. To start over, delete that
 folder and migrate again.
 
