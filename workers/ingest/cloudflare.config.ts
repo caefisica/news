@@ -29,6 +29,7 @@ export default defineConfig({
       AI: bindings.ai(),
       DB: bindings.d1(database),
       IMAGES: bindings.r2({ name: cloudflare.imageBucket }),
+      OPENALEX_API_KEY: bindings.secret(),
       FEED_QUEUE: bindings.queue({
         name: queue,
       }),

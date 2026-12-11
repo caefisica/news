@@ -2,7 +2,7 @@ import { SourceError } from "./errors";
 import { fetchItems } from "./fetchers";
 import { keepImages } from "./images";
 import { parseItem } from "./parsers/index";
-import type { NormalizedArticle, Source } from "./types";
+import type { ApiKeys, NormalizedArticle, Source } from "./types";
 
 export async function listEnabledSources(db: D1Database): Promise<Source[]> {
   const { results } = await db
@@ -50,10 +50,11 @@ export async function processSource(
   source: Source,
   db: D1Database,
   images: R2Bucket,
+  keys: ApiKeys = {},
 ): Promise<void> {
   let parsed;
   try {
-    parsed = (await fetchItems(source)).map((item) => parseItem(item, source.parser));
+    parsed = (await fetchItems(source, keys)).map((item) => parseItem(item, source.parser));
   } catch (err) {
     await recordFailure(source, db, err);
     return;

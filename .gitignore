@@ -8,3 +8,6 @@ node_modules
 # Cloudflare tooling
 .cloudflare
 .wrangler
+
+# Local secrets
+.env

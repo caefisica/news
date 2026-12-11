@@ -104,6 +104,16 @@ The `migrate` and `deploy` jobs read the repository secret:
 
 The workflow sets `CF_SEND_TELEMETRY: "false"` for the `cf` CLI.
 
+`news-ingest` requires the Worker secret `OPENALEX_API_KEY`, a free key from
+[OpenAlex](https://openalex.org/settings/api-key). Set it once; later
+deployments keep it:
+
+```sh
+cf workers secrets update OPENALEX_API_KEY --worker news-ingest --text KEY
+```
+
+For `bun run ingest`, put the same name in an ignored `.env` file.
+
 ## Migrations
 
 Migrations run before the workers. See the

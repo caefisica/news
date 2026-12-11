@@ -22,12 +22,14 @@ export default {
 
   async queue(
     batch: MessageBatch<Source>,
-    env: Pick<Env, "DB" | "IMAGES"> & { AI: DecisionModel },
+    env: Pick<Env, "DB" | "IMAGES"> & { AI: DecisionModel; OPENALEX_API_KEY?: string },
   ) {
     for (const message of batch.messages) {
       try {
         // oxlint-disable-next-line no-await-in-loop
-        await processSource(message.body, env.DB, env.IMAGES);
+        await processSource(message.body, env.DB, env.IMAGES, {
+          openAlex: env.OPENALEX_API_KEY,
+        });
         // oxlint-disable-next-line no-await-in-loop
         await classifySource(message.body, env.DB, env.AI);
         message.ack();

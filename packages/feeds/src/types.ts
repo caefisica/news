@@ -1,5 +1,10 @@
 export type SourceKind = "feed" | "instagram" | "openalex";
 
+// Keys for the sources that take one.
+export interface ApiKeys {
+  openAlex?: string;
+}
+
 export interface Source {
   id: number;
   name: string;

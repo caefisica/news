@@ -52,7 +52,7 @@ function day(ms: number): string {
 
 // The source URL is a works query with a `filter`. This adds the date window,
 // which also leaves out works dated in the future.
-export async function fetchOpenAlex(url: string): Promise<RawItem[]> {
+export async function fetchOpenAlex(url: string, apiKey?: string): Promise<RawItem[]> {
   const query = new URL(url);
   const now = Date.now();
   query.searchParams.set(
@@ -64,7 +64,11 @@ export async function fetchOpenAlex(url: string): Promise<RawItem[]> {
   query.searchParams.set("select", FIELDS);
 
   const res = await fetch(query, {
-    headers: { "User-Agent": "caefisica-news-reader/1.0" },
+    // The key goes in a header, so it never appears in a logged URL.
+    headers: {
+      "User-Agent": "caefisica-news-reader/1.0",
+      ...(apiKey && { Authorization: `Bearer ${apiKey}` }),
+    },
     signal: AbortSignal.timeout(10_000),
   });
 

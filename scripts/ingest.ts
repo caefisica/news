@@ -32,7 +32,8 @@ if (sources.length === 0) {
   console.log("No enabled sources found. Run `bun run db:migrate:local` first.");
 } else {
   console.log(`Processing ${sources.length} source(s)…`);
-  await Promise.allSettled(sources.map((s) => processSource(s, env.DB, env.IMAGES)));
+  const keys = { openAlex: process.env.OPENALEX_API_KEY };
+  await Promise.allSettled(sources.map((s) => processSource(s, env.DB, env.IMAGES, keys)));
 }
 
 await dispose();

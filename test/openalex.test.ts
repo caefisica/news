@@ -9,7 +9,7 @@ const author = (name: string, country: string) => ({
 });
 
 function respond(response: Response) {
-  const request = vi.fn(async (_url: URL) => response);
+  const request = vi.fn(async (_url: URL, _init: RequestInit) => response);
   vi.stubGlobal("fetch", request);
   return request;
 }
@@ -53,6 +53,16 @@ describe("OpenAlex source", () => {
         published_at: Date.parse("2026-12-04T12:00:00Z") / 1000,
       },
     ]);
+  });
+
+  it("sends the API key in a header and not in the URL", async () => {
+    const request = respond(Response.json({ results: [] }));
+
+    await fetchOpenAlex("https://api.openalex.org/works?filter=a", "k3y");
+
+    const [url, init] = request.mock.calls[0]!;
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer k3y");
+    expect(url.href).not.toContain("k3y");
   });
 
   it.each([

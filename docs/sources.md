@@ -59,9 +59,13 @@ and `docId` needs an update.
 `kind = 'openalex'` reads scientific works from
 [OpenAlex](https://docs.openalex.org). The source URL is a `works` query with a
 `filter`. [`openalex/fetch.ts`](../packages/feeds/src/openalex/fetch.ts) adds a
-publication window of the last 60 days, asks for the 100 newest works and sends
-no API key. A paper can reach OpenAlex weeks after its publication date, so the
-window is long, and a refused request loses nothing.
+publication window of the last 60 days and asks for the 100 newest works. A
+paper can reach OpenAlex weeks after its publication date, so the window is
+long, and a refused request loses nothing.
+
+The request carries the [API key](deployment.md#secrets) in a header. Without a
+key, OpenAlex counts requests by IP, and a Worker shares its IP, so production
+is refused.
 
 - **Link.** The DOI, else the OpenAlex record.
 - **Authors.** Up to three who work in Peru, then `et al.`. A large
@@ -121,7 +125,7 @@ on each run:
 | `openalex`  | Every 6 hours    |
 
 Instagram rate-limits data-center IPs, and a Worker uses one. So its accounts
-are checked less often. OpenAlex limits anonymous requests per IP each day.
+are checked less often. OpenAlex has a daily budget for each key.
 
 `dueSources` divides the scheduled time into 15-minute intervals. A source is
 due when that interval number is divisible by the number of intervals in its
