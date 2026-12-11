@@ -30,16 +30,14 @@ failure of one worker does not cancel the others (`fail-fast: false`).
 The filter in the `changes` job lists the files each worker is built from. A
 worker is deployed when any of them changed:
 
-- `news` (root): `app`, `server` except `server/db`, `packages/feeds`,
-  `package.json`, `tsconfig.json`, `nuxt.config.ts`, `cloudflare.config.ts` and
-  `wrangler.config.ts`.
+- `news` (root): `app`, `server`, `shared`, `packages/feeds`, `tsconfig.json`,
+  `nuxt.config.ts`, `cloudflare.config.ts` and `wrangler.config.ts`.
 - `news-ingest`: `workers/ingest` and `packages/feeds`.
 
-`bun.lock`, `server/cloudflare.json`, `server/db/database.json`,
-[`mise.toml`](../mise.toml) and [`package.json`](../package.json) rebuild both.
-`migrate` runs when `server/db/migrations`, `server/db/database.json` or
-`scripts/migrate.ts` change. A push that changes none of these (documentation,
-tests) runs `check` and nothing else.
+`bun.lock`, `cloudflare.json`, `db/database.json`, [`mise.toml`](../mise.toml)
+and [`package.json`](../package.json) rebuild both. `migrate` runs when
+`db/migrations`, `db/database.json` or `scripts/migrate.ts` change. A push that
+changes none of these (documentation, tests) runs `check` and nothing else.
 
 The push is compared with the head commit of the last successful run of the
 workflow on `master`, not with the commit before the push. A run that fails or
@@ -67,17 +65,17 @@ bucket. Complete these steps before the first deployment.
 1. Open the Cloudflare dashboard and go to **Workers & Pages**. In **Account
    Details**, copy the **Account ID**.
 2. Put that value in the `accountId` field of
-   [`server/cloudflare.json`](../server/cloudflare.json). The two
-   `cloudflare.config.ts` files import this file, so do not add an account ID to
-   the workflow or to a shell environment.
+   [`cloudflare.json`](../cloudflare.json). The two `cloudflare.config.ts` files
+   import this file, so do not add an account ID to the workflow or to a shell
+   environment.
 3. In the dashboard, open **D1 SQL Database**, select **Create database**, and
    name it `news-reader`.
 4. Copy the new database's ID into the `id` field of
-   [`server/db/database.json`](../server/db/database.json).
+   [`db/database.json`](../db/database.json).
 5. Open **Queues**, select **Create queue**, and name it `news-ingest`.
 6. Open **R2 object storage**, select **Create bucket**, and name it
    `news-images`. A different name goes in the `imageBucket` field of
-   `server/cloudflare.json`.
+   `cloudflare.json`.
 
 ## API token
 

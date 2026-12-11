@@ -13,18 +13,23 @@ the parser already exists. Before you start, read the
 | `gob.pe` RSS search       | `feed`      | `gobpe`                |
 | WordPress feed            | `feed`      | `wordpress`            |
 | APS Physics               | `feed`      | `aps`                  |
-| Public Instagram account  | `instagram` | `instagram`            |
-| OpenAlex works query      | `openalex`  | `identity`             |
+| Public Instagram account  | `instagram` | `NULL`                 |
+| OpenAlex works query      | `openalex`  | `NULL`                 |
 
 [Sources](sources.md#parsers) describes each parser. If the feed needs another
-one, write it in [`packages/feeds/src/parsers/`](../packages/feeds/src/parsers)
-and register it in [`parsers/index.ts`](../packages/feeds/src/parsers/index.ts).
+one, write it in
+[`kinds/feed/parsers/`](../packages/feeds/src/kinds/feed/parsers) and register
+it in
+[`kinds/feed/parsers/index.ts`](../packages/feeds/src/kinds/feed/parsers/index.ts).
+A new kind of source is an entry in
+[`kinds/index.ts`](../packages/feeds/src/kinds/index.ts), a value of
+`SourceKind` in [`types.ts`](../packages/feeds/src/types.ts) and its cadence in
+[`schedule.ts`](../packages/feeds/src/schedule.ts).
 
 ## 2. Write the migration
 
-Create the next numbered file in
-[`server/db/migrations`](../server/db/migrations), for example
-`0009_add_<topic>_sources.sql`.
+Create the next numbered file in [`db/migrations`](../db/migrations), for
+example `0014_add_<topic>_sources.sql`.
 
 A feed:
 
@@ -37,7 +42,7 @@ An Instagram account, with the profile URL:
 
 ```sql
 INSERT OR IGNORE INTO sources (name, url, kind, parser, category, language) VALUES
-  ('@account', 'https://www.instagram.com/account/', 'instagram', 'instagram', 'institucional', 'es');
+  ('@account', 'https://www.instagram.com/account/', 'instagram', NULL, 'institucional', 'es');
 ```
 
 [Database](database.md#sources) describes the columns. For an Instagram source,
@@ -53,7 +58,7 @@ bun run test
 
 `ingest` prints one line per source,
 `[name] inserted N, ignored M already stored, skipped K without guid, title or link`.
-When a source fails, `ingest` prints `fetch failed` instead and stores the
+When a source fails, `ingest` prints `check failed` instead and stores the
 reason in `sources.last_error`. You can see it on `/sources` when you open
 `bun run dev`. See [failures](sources.md#failures).
 
