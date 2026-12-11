@@ -3,7 +3,8 @@
 The app exposes two read-only `GET` routes that read D1 and answer JSON,
 implemented in [`server/api/articles.get.ts`](../server/api/articles.get.ts) and
 [`server/api/sources.get.ts`](../server/api/sources.get.ts). They include only
-sources with `enabled = 1`. A third route serves the copied covers.
+sources with `enabled = 1`, and leave out articles labelled `skip` (see
+[filtering](sources.md#filtering)). A third route serves the copied covers.
 
 Dates are Unix seconds.
 
@@ -75,8 +76,8 @@ curl 'http://localhost:8787/api/sources'
 
 `last_fetched_at` is the last successful check (`null` if there has been none).
 `last_error` is the reason for the last failed check. See
-[failures](sources.md#failures). `article_count` counts all the source's
-articles.
+[failures](sources.md#failures). `article_count` counts the articles the API
+shows.
 
 ## `GET /images/<source_id>/<guid>`
 

@@ -62,6 +62,12 @@ async function deliver(db: DatabaseSync, sources: Source[]) {
   await ingest.queue({ messages } as unknown as MessageBatch<Source>, {
     DB: d1(db),
     IMAGES: r2().bucket,
+    AI: {
+      run: () =>
+        Promise.resolve({
+          answers: { label: { probabilities: { skip: 0, call: 0, policy: 0, news: 1 } } },
+        }),
+    },
   });
   return calls;
 }
@@ -80,6 +86,7 @@ describe("queue handler", () => {
 
     expect(stored(db, "A")).toEqual([{ title: "a" }]);
     expect(stored(db, "B")).toEqual([{ title: "b" }]);
+    expect(db.prepare("SELECT DISTINCT label FROM articles").all()).toEqual([{ label: "news" }]);
   });
 
   it("records a source that fails to fetch and still stores the others", async () => {

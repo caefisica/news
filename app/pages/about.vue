@@ -23,6 +23,10 @@ useSeoMeta({
           en una base de datos y la página principal lo muestra directamente, sin que tu navegador
           tenga que contactar cada fuente por separado.
         </p>
+        <p>
+          Un modelo automático oculta la publicidad institucional: ceremonias, saludos, deportes y
+          vida universitaria. Puede equivocarse; el original sigue disponible en cada fuente.
+        </p>
 
         <h2>Las fuentes</h2>
         <p>

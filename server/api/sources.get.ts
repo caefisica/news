@@ -5,7 +5,8 @@ export default defineEventHandler(async (event) => {
       SELECT
         id, name, category, language,
         last_fetched_at, last_error,
-        (SELECT COUNT(*) FROM articles WHERE source_id = sources.id) AS article_count
+        (SELECT COUNT(*) FROM articles WHERE source_id = sources.id AND label IS NOT 'skip')
+          AS article_count
       FROM sources
       WHERE enabled = 1
       ORDER BY name ASC

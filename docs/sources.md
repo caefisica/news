@@ -134,6 +134,29 @@ for Instagram. A failed write to the database is the exception. The queue
 constants that set the periods are in `schedule.ts`, with the rules they must
 follow.
 
+## Filtering
+
+The ingest worker labels each stored article in `articles.label`:
+
+| Label    | Meaning                                                   |
+| -------- | --------------------------------------------------------- |
+| `paper`  | Comes from a paper search. The model is not asked.        |
+| `call`   | Something a reader can apply to or attend.                |
+| `policy` | A law, budget or agreement that affects research.         |
+| `news`   | Science news.                                             |
+| `skip`   | Institutional publicity or off topic. The API leaves out. |
+
+[`classify.ts`](../packages/feeds/src/classify.ts) asks the Workers AI decision
+model `clef-flash` for the probability of each label and holds the label
+definitions. An article is `skip` when that probability is 0.5 or more. On 214
+articles labelled by hand (November and December 2026), that threshold hid 106
+of 118 publicity items and none of the 48 worth keeping; the rest were
+borderline.
+
+A hidden article stays in the database. An article with no label is shown, and
+the next check of its source tries it again. Older articles get their labels 20
+per source per check. `bun run ingest` does not classify.
+
 ## Failures
 
 A failed check deletes no articles and does not count as a successful check. The

@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
       s.id AS source_id, s.name AS source_name, s.category, s.language
     FROM articles a
     JOIN sources s ON a.source_id = s.id
-    WHERE s.enabled = 1
+    WHERE s.enabled = 1 AND a.label IS NOT 'skip'
   `;
   const bindings: (string | number)[] = [];
 

@@ -31,6 +31,8 @@ beforeAll(async () => {
   insert.run(id, "5", "ruta C:\\datos", "cinco");
   insert.run(id, "6", "ruta C:datos", "seis");
   insert.run(id, "7", "otro", "describe 50% de descuento");
+  insert.run(id, "8", "Ceremonia 100% oculta", "publicidad");
+  db.prepare("UPDATE articles SET label = 'skip' WHERE guid = '8'").run();
 });
 
 afterAll(() => {

@@ -17,6 +17,7 @@ flowchart LR
     R --> W
     I -->|due sources| Q
     Q -->|one source| I
+    I -->|classify| M[Workers AI]
     I -->|fetch, parse, insert| D
     D --> W
 ```
@@ -68,6 +69,10 @@ folders.
    - When everything works, `last_fetched_at` takes the current time and
      `last_error` becomes `NULL`.
    - A failed check is recorded instead. See [failures](sources.md#failures).
+
+5. **Classify.** [`classifySource`](../packages/feeds/src/classify.ts) labels up
+   to 20 of the source's newest unlabelled articles. See
+   [filtering](sources.md#filtering).
 
 A source that cannot be downloaded or parsed resolves, so its message is
 acknowledged and the source waits for its next scheduled check. A failure to

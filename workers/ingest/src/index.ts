@@ -1,5 +1,5 @@
-import { dueSources, listEnabledSources, processSource } from "@news-reader/feeds";
-import type { Source } from "@news-reader/feeds";
+import { classifySource, dueSources, listEnabledSources, processSource } from "@news-reader/feeds";
+import type { DecisionModel, Source } from "@news-reader/feeds";
 
 // The most messages one `sendBatch` call accepts.
 const SEND_LIMIT = 100;
@@ -20,11 +20,16 @@ export default {
     console.log(`Dispatched ${due.length} sources`);
   },
 
-  async queue(batch: MessageBatch<Source>, env: Pick<Env, "DB" | "IMAGES">) {
+  async queue(
+    batch: MessageBatch<Source>,
+    env: Pick<Env, "DB" | "IMAGES"> & { AI: DecisionModel },
+  ) {
     for (const message of batch.messages) {
       try {
         // oxlint-disable-next-line no-await-in-loop
         await processSource(message.body, env.DB, env.IMAGES);
+        // oxlint-disable-next-line no-await-in-loop
+        await classifySource(message.body, env.DB, env.AI);
         message.ack();
       } catch {
         // `processSource` has logged and recorded it. Only a database write

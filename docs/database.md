@@ -44,6 +44,7 @@ them.
 | `image`        | `TEXT`          | Cover: `/images/…` once copied, else its URL.     |
 | `published_at` | `INTEGER`       | Publication time, in Unix seconds.                |
 | `fetched_at`   | `INTEGER`       | Time it was stored, in Unix seconds.              |
+| `label`        | `TEXT`          | See [filtering](sources.md#filtering).            |
 
 The pair `(source_id, guid)` is unique. The indexes are `idx_articles_published`
 and `idx_articles_source`.

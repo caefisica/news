@@ -1,3 +1,5 @@
+export { classifySource } from "./classify";
+export type { DecisionModel } from "./classify";
 export type { Source } from "./types";
 export { fetchFeed } from "./fetch";
 export { shortcodeTime } from "./instagram/fetch";
