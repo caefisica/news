@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { listEnabledSources, processSource } from "@news-reader/feeds";
+import { ingestSource, listEnabledSources } from "@news-reader/feeds";
 import { getPlatformProxy } from "wrangler";
 
 import config from "../cloudflare.config";
@@ -32,8 +32,9 @@ if (sources.length === 0) {
   console.log("No enabled sources found. Run `bun run db:migrate:local` first.");
 } else {
   console.log(`Processing ${sources.length} source(s)…`);
-  const keys = { openAlex: process.env.OPENALEX_API_KEY };
-  await Promise.allSettled(sources.map((s) => processSource(s, env.DB, env.IMAGES, keys)));
+  // Without the AI binding new articles stay unlabelled.
+  const ingestEnv = { ...env, OPENALEX_API_KEY: process.env.OPENALEX_API_KEY };
+  await Promise.allSettled(sources.map(({ id }) => ingestSource(id, ingestEnv)));
 }
 
 await dispose();

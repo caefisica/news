@@ -44,6 +44,10 @@ class Statement {
     return this.settle(() => ({ results: this.db.prepare(this.sql).all(...this.values) }));
   }
 
+  first() {
+    return this.settle(() => this.db.prepare(this.sql).get(...this.values) ?? null);
+  }
+
   private settle<T>(work: () => T): Promise<T> {
     try {
       return Promise.resolve(work());

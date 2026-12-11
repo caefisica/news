@@ -5,7 +5,6 @@ import type { DatabaseSync } from "node:sqlite";
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import type { Source } from "../packages/feeds/src/index";
 import ingest from "../workers/ingest/src/index";
 import { d1, migrate, r2 } from "./db";
 
@@ -42,24 +41,26 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function addSource(db: DatabaseSync, name: string, path: string) {
-  db.prepare("INSERT INTO sources (name, url, parser) VALUES (?, ?, 'identity')").run(
-    name,
-    `${base}${path}`,
-  );
-  return db
-    .prepare("SELECT id, name, url, kind, parser, category FROM sources WHERE name = ?")
-    .get(name) as unknown as Source;
+interface Added {
+  id: number;
+  name: string;
 }
 
-async function deliver(db: DatabaseSync, sources: Source[]) {
+function addSource(db: DatabaseSync, name: string, path: string): Added {
+  const { lastInsertRowid } = db
+    .prepare("INSERT INTO sources (name, url, parser) VALUES (?, ?, 'identity')")
+    .run(name, `${base}${path}`);
+  return { id: Number(lastInsertRowid), name };
+}
+
+async function deliver(db: DatabaseSync, sources: Added[]) {
   const calls: string[] = [];
-  const messages = sources.map((source) => ({
-    body: source,
-    ack: () => calls.push(`ack ${source.name}`),
-    retry: () => calls.push(`retry ${source.name}`),
+  const messages = sources.map(({ id, name }) => ({
+    body: { id },
+    ack: () => calls.push(`ack ${name}`),
+    retry: () => calls.push(`retry ${name}`),
   }));
-  await ingest.queue({ messages } as unknown as MessageBatch<Source>, {
+  await ingest.queue({ messages } as unknown as MessageBatch<{ id: number }>, {
     DB: d1(db),
     IMAGES: r2().bucket,
     AI: {
@@ -130,11 +131,11 @@ describe("scheduled handler", () => {
       DB: d1(db),
       FEED_QUEUE: {
         sendBatch: (messages: unknown[]) => Promise.resolve(void sent.push(...messages)),
-      } as unknown as Queue<Source>,
+      } as unknown as Queue<{ id: number }>,
     };
 
     await ingest.scheduled({ scheduledTime: 0 } as ScheduledController, env);
 
-    expect(sent).toEqual(sources.map((source) => ({ body: source })));
+    expect(sent).toEqual(sources.map(({ id }) => ({ body: { id } })));
   });
 });

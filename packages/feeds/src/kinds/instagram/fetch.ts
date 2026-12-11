@@ -1,6 +1,7 @@
-import { SourceError } from "../errors";
-import type { RawItem } from "../types";
+import { SourceError } from "../../errors";
+import type { Article } from "../../types";
 import { profilePosts } from "./graphql";
+import { postTitle } from "./title";
 
 const USERNAME = /^[A-Za-z0-9._]{1,30}$/u;
 const SHORTCODE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -22,7 +23,7 @@ export function shortcodeTime(shortcode: string): Date {
   return new Date(Number(id >> ID_TIME_SHIFT) + ID_EPOCH_MS);
 }
 
-export async function fetchInstagram(url: string): Promise<RawItem[]> {
+export async function fetchInstagram(url: string): Promise<Article[]> {
   const { origin, pathname } = new URL(url);
   const username = pathname.split("/").find(Boolean) ?? "";
   if (!USERNAME.test(username)) {
@@ -42,13 +43,15 @@ export async function fetchInstagram(url: string): Promise<RawItem[]> {
       throw new SourceError("Instagram devolvió una publicación incompleta.");
     }
     const path = node.product_type === "clips" ? "reel" : "p";
+    const caption = node.caption?.text?.trim() ?? "";
     return {
       guid: node.code,
+      title: postTitle(caption, username),
       link: `https://www.instagram.com/${path}/${node.code}/`,
-      author: username,
-      description: node.caption?.text,
-      published: shortcodeTime(node.code).toISOString(),
+      description: caption || null,
+      author: null,
       image: node.display_uri,
+      published_at: Math.floor(shortcodeTime(node.code).getTime() / 1000),
     };
   });
 }

@@ -1,33 +1,17 @@
 export type SourceKind = "feed" | "instagram" | "openalex";
 
-// Keys for the sources that take one.
-export interface ApiKeys {
-  openAlex?: string;
-}
-
 export interface Source {
   id: number;
   name: string;
   url: string;
   kind: SourceKind;
+  // How a feed's items are read. Only feeds have one.
   parser: string | null;
   category: string | null;
 }
 
-export interface RawItem {
-  title?: string;
-  link?: string;
-  guid?: string;
-  pubDate?: string;
-  published?: string;
-  updated?: string;
-  author?: string;
-  description?: string;
-  content?: string;
-  image?: string;
-}
-
-export interface NormalizedArticle {
+// An article as a kind gives it, before it is stored.
+export interface Article {
   guid: string;
   title: string;
   link: string;
@@ -37,4 +21,9 @@ export interface NormalizedArticle {
   published_at: number | null;
 }
 
-export type Parser = (item: RawItem) => NormalizedArticle;
+export type Label = "paper" | "call" | "policy" | "news" | "skip";
+
+// The secrets a source can need, named as the ingest worker's bindings.
+export interface Secrets {
+  OPENALEX_API_KEY?: string;
+}

@@ -1,3 +1,4 @@
+import { CRON_SCHEDULE } from "@news-reader/feeds/schedule";
 import { bindings, defineConfig, triggers } from "cf/config";
 
 import cloudflare from "../../server/cloudflare.json" with { type: "json" };
@@ -17,7 +18,7 @@ export default defineConfig({
     },
     triggers: [
       triggers.scheduled({
-        schedule: "*/15 * * * *",
+        schedule: CRON_SCHEDULE,
       }),
       triggers.queue({
         maxBatchSize: 1,

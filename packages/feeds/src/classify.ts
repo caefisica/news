@@ -1,4 +1,6 @@
-import type { Source } from "./types";
+import { newestUnlabelled, setLabel } from "./store";
+import type { Unlabelled } from "./store";
+import type { Label, Source } from "./types";
 
 const MODEL = "@cf/cloudflare/clef-flash";
 
@@ -17,17 +19,11 @@ const CRITERIA = {
   skip: "Institutional publicity: ceremonies, anniversaries, greetings, condolences, sports, student life, campus works, admission or school-leaver scholarship exam coverage, personal success stories, or topics unrelated to science and research.",
 };
 
-type Choice = keyof typeof CRITERIA;
+type Choice = keyof typeof CRITERIA & Label;
 
 // The part of the Workers AI binding the classifier uses.
 export interface DecisionModel {
   run(model: string, input: unknown): Promise<unknown>;
-}
-
-interface Unlabelled {
-  id: number;
-  title: string;
-  description: string | null;
 }
 
 // The probability of each choice, from a response the binding types as unknown.
@@ -77,39 +73,21 @@ async function decide(ai: DecisionModel, source: Source, article: Unlabelled): P
 
 // Labels the source's newest unlabelled articles. An article without a label
 // stays visible, and a later check of the source tries it again.
-export async function classifySource(
+export async function classifyNew(
   source: Source,
   db: D1Database,
   ai: DecisionModel,
 ): Promise<void> {
-  // A paper search returns only papers.
-  if (source.kind === "openalex") {
-    await db
-      .prepare("UPDATE articles SET label = 'paper' WHERE source_id = ? AND label IS NULL")
-      .bind(source.id)
-      .run();
-    return;
-  }
+  const articles = await newestUnlabelled(db, source.id, PER_RUN);
 
-  const { results } = await db
-    .prepare(
-      `SELECT id, title, description FROM articles WHERE source_id = ? AND label IS NULL
-       ORDER BY published_at DESC, id DESC LIMIT ?`,
-    )
-    .bind(source.id, PER_RUN)
-    .all<Unlabelled>();
-
-  const update = db.prepare("UPDATE articles SET label = ? WHERE id = ?");
   const outcomes = await Promise.allSettled(
-    results.map(async (article) => {
-      await update.bind(await decide(ai, source, article), article.id).run();
-    }),
+    articles.map(async (article) => setLabel(db, article.id, await decide(ai, source, article))),
   );
 
   const failures = outcomes.filter((outcome) => outcome.status === "rejected");
   if (failures.length > 0) {
     console.error(
-      `[${source.name}] ${failures.length} of ${results.length} not classified: ${String(failures[0]?.reason)}`,
+      `[${source.name}] ${failures.length} of ${articles.length} not classified: ${String(failures[0]?.reason)}`,
     );
   }
 }

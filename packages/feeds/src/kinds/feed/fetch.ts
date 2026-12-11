@@ -1,8 +1,20 @@
 import { XMLParser } from "fast-xml-parser";
 
+import { SourceError } from "../../errors";
 import { xmlEntityDecoder } from "./entities";
-import { SourceError } from "./errors";
-import type { RawItem } from "./types";
+
+// The fields of an RSS, RDF or Atom item, as text. A parser makes an article of it.
+export interface FeedItem {
+  title?: string;
+  link?: string;
+  guid?: string;
+  pubDate?: string;
+  published?: string;
+  updated?: string;
+  author?: string;
+  description?: string;
+  content?: string;
+}
 
 const CDATA_PROPERTY = "__cdata";
 const ATTRIBUTE_PREFIX = "@_";
@@ -70,7 +82,7 @@ function attributeValue(value: unknown, attribute: string): string | undefined {
     : undefined;
 }
 
-function itemFromNode(item: unknown): RawItem | undefined {
+function itemFromNode(item: unknown): FeedItem | undefined {
   if (!Array.isArray(item)) return undefined;
 
   try {
@@ -78,7 +90,7 @@ function itemFromNode(item: unknown): RawItem | undefined {
     const link = textValue(linkNode?.link) ?? attributeValue(linkNode, "href");
     const guid = textValue(fieldValue(item, "guid")) ?? textValue(fieldValue(item, "id")) ?? link;
 
-    const mapped: RawItem = {
+    const mapped: FeedItem = {
       title: textValue(fieldValue(item, "title")),
       link,
       guid,
@@ -137,7 +149,7 @@ function parseDocument(xml: string): unknown[] | undefined {
   }
 }
 
-function parseDocumentItems(parsed: unknown[]): RawItem[] | undefined {
+function parseDocumentItems(parsed: unknown[]): FeedItem[] | undefined {
   const root = rootElement(parsed);
   if (!root) return undefined;
 
@@ -153,7 +165,7 @@ function parseDocumentItems(parsed: unknown[]): RawItem[] | undefined {
   });
 }
 
-export async function fetchFeed(url: string): Promise<RawItem[]> {
+export async function fetchFeed(url: string): Promise<FeedItem[]> {
   const res = await fetch(url, {
     headers: { "User-Agent": "caefisica-news-reader/1.0" },
     signal: AbortSignal.timeout(10_000),

@@ -1,10 +1,11 @@
-import type { RawItem, NormalizedArticle } from "../types";
+import type { Article } from "../../../types";
+import type { FeedItem } from "../fetch";
 import { identityParser } from "./identity";
 
-export function gobpeParser(item: RawItem): NormalizedArticle {
+export function gobpeParser(item: FeedItem): Article {
   const base = identityParser(item);
 
-  // Collection pages lack <pubDate>, so processSource skips their empty guid.
+  // Collection pages lack <pubDate>, so ingest skips their empty guid.
   if (!item.pubDate) {
     return { ...base, guid: "" };
   }

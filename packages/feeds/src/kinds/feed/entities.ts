@@ -1,23 +1,4 @@
-export function decodeNumericReference(reference: string): string {
-  const body = reference.slice(2, -1).toLowerCase();
-  const hexadecimal = body.startsWith("x");
-  const digits = hexadecimal ? body.slice(1) : body;
-  const validDigits = (hexadecimal ? /^[0-9a-f]+$/u : /^[0-9]+$/u).test(digits);
-  if (!validDigits) return reference;
-
-  const codePoint = hexadecimal ? Number.parseInt(digits, 16) : Math.trunc(Number(digits));
-
-  if (
-    !Number.isFinite(codePoint) ||
-    codePoint < 0 ||
-    codePoint > 0x10ffff ||
-    (codePoint >= 0xd800 && codePoint <= 0xdfff)
-  ) {
-    return reference;
-  }
-
-  return String.fromCodePoint(codePoint);
-}
+import { decodeNumericReference } from "../../text";
 
 const XML_ENTITIES: Record<string, string> = {
   amp: "&",

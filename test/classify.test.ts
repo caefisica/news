@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { classifySource } from "../packages/feeds/src/index";
-import type { DecisionModel, Source } from "../packages/feeds/src/index";
+import { classifyNew } from "../packages/feeds/src/classify";
+import type { DecisionModel } from "../packages/feeds/src/classify";
+import type { Source } from "../packages/feeds/src/index";
 import { d1, migrate } from "./db";
 
 // Answers with the probabilities named by the article's title, as Workers AI does.
@@ -22,13 +23,13 @@ const model: DecisionModel = {
   },
 };
 
-function setup(kind: Source["kind"]) {
+function setup() {
   const db = migrate();
   const source = db
     .prepare(
-      "INSERT INTO sources (name, url, kind) VALUES ('Prueba', 'https://example.org/f', ?) RETURNING *",
+      "INSERT INTO sources (name, url) VALUES ('Prueba', 'https://example.org/f') RETURNING *",
     )
-    .get(kind) as unknown as Source;
+    .get() as unknown as Source;
   const insert = db.prepare(
     "INSERT INTO articles (source_id, guid, title, link) VALUES (?, ?, ?, 'https://example.org')",
   );
@@ -45,12 +46,12 @@ function setup(kind: Source["kind"]) {
   return { db, source, labels };
 }
 
-describe("classifySource", () => {
+describe("classifyNew", () => {
   it("hides from a skip probability of one half, and leaves a failed item unlabelled", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { db, source, labels } = setup("feed");
+    const { db, source, labels } = setup();
 
-    await classifySource(source, d1(db), model);
+    await classifyNew(source, d1(db), model);
 
     expect(labels()).toEqual({
       ceremonia: "skip",
@@ -61,15 +62,5 @@ describe("classifySource", () => {
     });
     expect(error).toHaveBeenCalledWith(expect.stringContaining("1 of 5 not classified"));
     error.mockRestore();
-  });
-
-  it("labels a paper search without asking the model", async () => {
-    const { db, source, labels } = setup("openalex");
-    const run = vi.fn();
-
-    await classifySource(source, d1(db), { run });
-
-    expect(new Set(Object.values(labels()))).toEqual(new Set(["paper"]));
-    expect(run).not.toHaveBeenCalled();
   });
 });
