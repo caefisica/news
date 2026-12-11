@@ -1,5 +1,6 @@
 import { SourceError } from "./errors";
 import { fetchItems } from "./fetchers";
+import { keepImages } from "./images";
 import { parseItem } from "./parsers/index";
 import type { NormalizedArticle, Source } from "./types";
 
@@ -45,7 +46,11 @@ async function store(source: Source, db: D1Database, articles: NormalizedArticle
 
 // Fetch and parse failures resolve after recording `sources.last_error`.
 // Database failures reject after recording the error so the caller can retry.
-export async function processSource(source: Source, db: D1Database): Promise<void> {
+export async function processSource(
+  source: Source,
+  db: D1Database,
+  images: R2Bucket,
+): Promise<void> {
   let parsed;
   try {
     parsed = (await fetchItems(source)).map((item) => parseItem(item, source.parser));
@@ -59,6 +64,7 @@ export async function processSource(source: Source, db: D1Database): Promise<voi
   let inserted;
   try {
     inserted = await store(source, db, articles);
+    await keepImages(source, articles, db, images);
   } catch (err) {
     await recordFailure(source, db, err);
     throw err;

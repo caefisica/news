@@ -27,6 +27,7 @@ export default defineConfig({
     ],
     env: {
       DB: bindings.d1(database),
+      IMAGES: bindings.r2({ name: cloudflare.imageBucket }),
       FEED_QUEUE: bindings.queue({
         name: queue,
       }),

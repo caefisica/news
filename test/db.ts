@@ -53,6 +53,18 @@ class Statement {
   }
 }
 
+// The one R2 method the ingest code uses.
+export function r2() {
+  const objects = new Map<string, string>();
+  const bucket = {
+    put: (key: string, _body: ArrayBuffer, options: { httpMetadata: { contentType: string } }) => {
+      objects.set(key, options.httpMetadata.contentType);
+      return Promise.resolve();
+    },
+  } as unknown as R2Bucket;
+  return { bucket, objects };
+}
+
 export function d1(db: DatabaseSync): D1Database {
   return {
     prepare: (sql: string) => new Statement(db, sql),

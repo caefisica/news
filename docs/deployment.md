@@ -61,8 +61,8 @@ The `changes` job needs only `gh` and `jq`.
 
 ## Cloudflare setup
 
-A fork uses one Cloudflare account for the Workers, D1 database and queue.
-Complete these steps before the first deployment.
+A fork uses one Cloudflare account for the Workers, D1 database, queue and R2
+bucket. Complete these steps before the first deployment.
 
 1. Open the Cloudflare dashboard and go to **Workers & Pages**. In **Account
    Details**, copy the **Account ID**.
@@ -75,6 +75,9 @@ Complete these steps before the first deployment.
 4. Copy the new database's ID into the `id` field of
    [`server/db/database.json`](../server/db/database.json).
 5. Open **Queues**, select **Create queue**, and name it `news-ingest`.
+6. Open **R2 object storage**, select **Create bucket**, and name it
+   `news-images`. A different name goes in the `imageBucket` field of
+   `server/cloudflare.json`.
 
 ## API token
 

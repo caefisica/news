@@ -11,7 +11,7 @@ const category = computed(() => categoryLabel(props.article?.category ?? null));
 const date = computed(() => longDate(props.article?.published_at ?? null));
 const iso = computed(() => isoDate(props.article?.published_at ?? null) ?? undefined);
 
-// Instagram signs image URLs and stops serving them after a few days.
+// A cover that was never copied still points to Instagram, whose links expire.
 const imageFailed = ref(false);
 watch(
   () => props.article?.id,

@@ -18,6 +18,7 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       DB: bindings.d1(database),
+      IMAGES: bindings.r2({ name: cloudflare.imageBucket }),
     },
   },
 });

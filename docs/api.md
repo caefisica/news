@@ -1,9 +1,9 @@
 # API
 
-The app exposes two read-only `GET` routes. They are implemented in
-[`server/api/articles.get.ts`](../server/api/articles.get.ts) and
-[`server/api/sources.get.ts`](../server/api/sources.get.ts). Both read D1 and
-answer JSON. They include only sources with `enabled = 1`.
+The app exposes two read-only `GET` routes that read D1 and answer JSON,
+implemented in [`server/api/articles.get.ts`](../server/api/articles.get.ts) and
+[`server/api/sources.get.ts`](../server/api/sources.get.ts). They include only
+sources with `enabled = 1`. A third route serves the copied covers.
 
 Dates are Unix seconds.
 
@@ -77,3 +77,10 @@ curl 'http://localhost:8787/api/sources'
 `last_error` is the reason for the last failed check. See
 [failures](sources.md#failures). `article_count` counts all the source's
 articles.
+
+## `GET /images/<source_id>/<guid>`
+
+Returns a cover from R2
+([`server/routes/images`](../server/routes/images/%5B...key%5D.get.ts)). It is
+the `image` value of an article whose cover was copied. A missing object
+answers 404.

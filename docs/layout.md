@@ -6,6 +6,7 @@ The repository is a Bun workspace (`workspaces` in
 ```text
 app/                    Nuxt 4 interface
 server/api/             API routes
+server/routes/          the route that serves the copied covers
 server/cloudflare.json  shared Cloudflare account configuration
 server/db/              migrations and the D1 database name and id
 packages/feeds/         shared ingest logic (@news-reader/feeds)
@@ -39,6 +40,7 @@ docs/                   this documentation
 | `fetch.ts`    | Downloads and reads RSS and Atom feeds.                                     |
 | `instagram/`  | Downloads the posts of an account.                                          |
 | `parsers/`    | One parser per kind of source, and their registry.                          |
+| `images.ts`   | `keepImages`: copies covers to R2.                                          |
 | `schedule.ts` | `dueSources` and the cadence by `kind`.                                     |
 | `errors.ts`   | `SourceError`, a failure with a reason for the reader.                      |
 | `types.ts`    | `Source`, `RawItem` and `NormalizedArticle`.                                |
@@ -56,7 +58,7 @@ queue. These files configure the project:
 
 | File                                              | Purpose                                               |
 | ------------------------------------------------- | ----------------------------------------------------- |
-| [`cloudflare.config.ts`](../cloudflare.config.ts) | The `news` worker: bindings `ASSETS` and `DB`.        |
+| [`cloudflare.config.ts`](../cloudflare.config.ts) | The `news` worker: `ASSETS`, `DB` and `IMAGES`.       |
 | [`wrangler.config.ts`](../wrangler.config.ts)     | How to build Nuxt for `cf-wrangler dev`.              |
 | [`nuxt.config.ts`](../nuxt.config.ts)             | Modules, the `cloudflare_module` preset and metadata. |
 | [`.oxlintrc.json`](../.oxlintrc.json)             | Lint rules.                                           |

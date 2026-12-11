@@ -44,7 +44,8 @@ form values identify nobody.
   shortcode, which encodes the creation time
   ([`shortcodeTime`](../packages/feeds/src/instagram/fetch.ts)). For a reel it
   can be up to one minute earlier than the time Instagram shows.
-- **Image.** The post's cover image (`display_uri`).
+- **Image.** The post's cover image (`display_uri`). Its link expires, so the
+  [ingest](architecture.md#the-ingest-flow) keeps a copy.
 
 The query uses a persisted-query identifier (`docId`) in
 [`graphql.ts`](../packages/feeds/src/instagram/graphql.ts). Instagram retires

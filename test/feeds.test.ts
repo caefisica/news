@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 import { fetchFeed, parseItem, processSource } from "../packages/feeds/src/index";
 import type { Source } from "../packages/feeds/src/index";
-import { d1, migrate } from "./db";
+import { d1, migrate, r2 } from "./db";
 
 const wordpress = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -220,7 +220,7 @@ function addSource(db: DatabaseSync, path: string) {
 }
 
 function ingestInto(db: DatabaseSync, path: string) {
-  return processSource(addSource(db, path), d1(db));
+  return processSource(addSource(db, path), d1(db), r2().bucket);
 }
 
 function ingest(path: string) {
@@ -348,8 +348,8 @@ describe("processSource", () => {
     const db = migrate();
     const source = addSource(db, "/gobpe");
 
-    await processSource(source, d1(db));
-    await processSource(source, d1(db));
+    await processSource(source, d1(db), r2().bucket);
+    await processSource(source, d1(db), r2().bucket);
 
     expect(log.mock.calls.map(([line]) => line)).toEqual([
       "[Prueba] inserted 1, ignored 0 already stored, skipped 1 without guid, title or link",

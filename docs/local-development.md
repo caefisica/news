@@ -21,9 +21,9 @@ serves the result with local bindings. It rebuilds when something changes in
 `app`, `server` or `packages/feeds/src`
 ([`wrangler.config.ts`](../wrangler.config.ts)).
 
-The local database lives in `.cloudflare/state`, which Git ignores.
-`db:migrate:local`, `ingest` and `dev` share it. To start over, delete that
-folder and migrate again.
+The local database and image bucket live in `.cloudflare/state`, which Git
+ignores. `db:migrate:local`, `ingest` and `dev` share it. To start over, delete
+that folder and migrate again.
 
 `bun run ingest` ([`scripts/ingest.ts`](../scripts/ingest.ts)) processes the
 enabled sources directly, with no queue and no cron. It ignores the

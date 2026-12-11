@@ -20,11 +20,11 @@ export default {
     console.log(`Dispatched ${due.length} sources`);
   },
 
-  async queue(batch: MessageBatch<Source>, env: Pick<Env, "DB">) {
+  async queue(batch: MessageBatch<Source>, env: Pick<Env, "DB" | "IMAGES">) {
     for (const message of batch.messages) {
       try {
         // oxlint-disable-next-line no-await-in-loop
-        await processSource(message.body, env.DB);
+        await processSource(message.body, env.DB, env.IMAGES);
         message.ack();
       } catch {
         // `processSource` has logged and recorded it. Only a database write

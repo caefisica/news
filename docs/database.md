@@ -41,7 +41,7 @@ them.
 | `link`         | `TEXT`          | Link to the original.                             |
 | `description`  | `TEXT`          | Summary.                                          |
 | `author`       | `TEXT`          | Author.                                           |
-| `image`        | `TEXT`          | URL of the cover image.                           |
+| `image`        | `TEXT`          | Cover: `/images/…` once copied, else its URL.     |
 | `published_at` | `INTEGER`       | Publication time, in Unix seconds.                |
 | `fetched_at`   | `INTEGER`       | Time it was stored, in Unix seconds.              |
 

@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 import type { Source } from "../packages/feeds/src/index";
 import ingest from "../workers/ingest/src/index";
-import { d1, migrate } from "./db";
+import { d1, migrate, r2 } from "./db";
 
 const feed = (title: string) => `<?xml version="1.0"?>
 <rss version="2.0"><channel><title>Feed</title>
@@ -59,7 +59,10 @@ async function deliver(db: DatabaseSync, sources: Source[]) {
     ack: () => calls.push(`ack ${source.name}`),
     retry: () => calls.push(`retry ${source.name}`),
   }));
-  await ingest.queue({ messages } as unknown as MessageBatch<Source>, { DB: d1(db) });
+  await ingest.queue({ messages } as unknown as MessageBatch<Source>, {
+    DB: d1(db),
+    IMAGES: r2().bucket,
+  });
   return calls;
 }
 

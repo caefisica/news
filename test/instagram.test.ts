@@ -4,11 +4,11 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { DatabaseSync } from "node:sqlite";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { processSource } from "../packages/feeds/src/index";
 import type { Source } from "../packages/feeds/src/index";
-import { d1, migrate } from "./db";
+import { d1, migrate, r2 } from "./db";
 
 interface Edge {
   node: { code: string; user: { username: string }; caption: { text: string } | null };
@@ -56,9 +56,16 @@ const replies: Record<string, Reply> = {
 
 let server: Server;
 let base: string;
+// Status the local server gives for every cover.
+let coverStatus = 200;
 
 beforeAll(async () => {
   server = createServer((req, res) => {
+    if (req.url === "/cover.jpg") {
+      res.writeHead(coverStatus, { "content-type": "image/jpeg" });
+      res.end("jpg");
+      return;
+    }
     let form = "";
     req.on("data", (chunk) => {
       form += chunk;
@@ -68,7 +75,8 @@ beforeAll(async () => {
       const { username } = JSON.parse(variables) as { username: string };
       const reply = replies[username] ?? { status: 404, body: "" };
       res.writeHead(reply.status ?? 200, reply.headers);
-      res.end(reply.body);
+      // The fixtures link to the real CDN; covers come from this server instead.
+      res.end(reply.body?.replace(/("display_uri":\s*)"[^"]*"/g, `$1"${base}/cover.jpg"`));
     });
   });
   await new Promise<void>((resolve) => {
@@ -97,7 +105,7 @@ function setup(account: string) {
 
 async function ingest(account: string) {
   const { db, row } = setup(account);
-  await processSource(row, d1(db));
+  await processSource(row, d1(db), r2().bucket);
   return db;
 }
 
@@ -148,7 +156,7 @@ describe("an article from a post", () => {
       link: "https://www.instagram.com/reel/DeAL9c0FNDL/",
       description: expect.stringContaining("#Top5 | Descubre las noticias"),
       author: null,
-      image: expect.stringMatching(/^https:\/\/.+/u),
+      image: expect.stringMatching(/^\/images\/\d+\/DeAL9c0FNDL$/u),
       published_at: Date.parse("2026-10-02T19:01:02Z") / 1000,
     });
     expect(articles(db).find((a) => a.guid === "DeAFAiLjZkk")?.link).toBe(
@@ -174,13 +182,36 @@ describe("an article from a post", () => {
 
   it("stores each post once however often it runs", async () => {
     const { db, row } = setup("gft.unmsm");
-    await processSource(row, d1(db));
+    await processSource(row, d1(db), r2().bucket);
     expect(articles(db)).toHaveLength(12);
 
-    await processSource(row, d1(db));
+    await processSource(row, d1(db), r2().bucket);
     expect(articles(db)).toHaveLength(12);
     expect(state(db).last_error).toBeNull();
     expect(state(db).last_fetched_at).toBeGreaterThan(BEFORE);
+  });
+});
+
+describe("a post's cover", () => {
+  it("keeps the source link until a copy succeeds", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { db, row } = setup("gft.unmsm");
+    const { bucket, objects } = r2();
+    const images = () => articles(db).map((a) => a.image);
+
+    coverStatus = 403;
+    await processSource(row, d1(db), bucket);
+    expect(images()).toEqual(Array(12).fill(`${base}/cover.jpg`));
+    expect(state(db).last_error).toBeNull();
+    expect(objects.size).toBe(0);
+
+    coverStatus = 200;
+    await processSource(row, d1(db), bucket);
+    expect(images()).toEqual(articles(db).map((a) => `/images/${row.id}/${a.guid}`));
+    expect([...objects]).toEqual(
+      expect.arrayContaining([[`${row.id}/${articles(db)[0]!.guid}`, "image/jpeg"]]),
+    );
+    expect(objects.size).toBe(12);
   });
 });
 
@@ -204,7 +235,7 @@ describe("a failing account", () => {
       "INSERT INTO articles (source_id, guid, title, link) VALUES (?, 'viejo', 'Anterior', 'https://www.instagram.com/p/viejo/')",
     ).run(row.id);
 
-    await processSource(row, d1(db));
+    await processSource(row, d1(db), r2().bucket);
 
     expect(state(db)).toEqual({
       last_error: expect.stringContaining(reason),
@@ -215,7 +246,8 @@ describe("a failing account", () => {
 
   it("records a server that is not there", async () => {
     const { db, row } = setup("uni_oficial");
-    await processSource({ ...row, url: "http://127.0.0.1:1/uni_oficial/" }, d1(db));
+    const url = "http://127.0.0.1:1/uni_oficial/";
+    await processSource({ ...row, url }, d1(db), r2().bucket);
 
     expect(state(db)).toEqual({
       last_error: "No se pudo conectar con Instagram.",
@@ -225,10 +257,10 @@ describe("a failing account", () => {
 
   it("clears the error once the account answers again", async () => {
     const { db, row } = setup("redirect");
-    await processSource(row, d1(db));
+    await processSource(row, d1(db), r2().bucket);
     expect(state(db).last_error).not.toBeNull();
 
-    await processSource({ ...row, url: `${base}/uni_oficial/` }, d1(db));
+    await processSource({ ...row, url: `${base}/uni_oficial/` }, d1(db), r2().bucket);
     expect(state(db).last_error).toBeNull();
     expect(state(db).last_fetched_at).toBeGreaterThan(BEFORE);
   });
