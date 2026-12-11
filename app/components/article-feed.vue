@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import type { Article, Source } from "~/types/news";
+import type { Article, ArticlePage, Source } from "#shared/types/news";
+import { CADENCE } from "~/utils/cadence";
 
-const PAGE_SIZE = 20;
 const SKELETON_ROWS = 12;
+const NO_ARTICLES: ArticlePage = { articles: [], page: 1, pageSize: 0 };
+
+// A full page means the server may hold more.
+const isFull = (page: ArticlePage) => page.pageSize > 0 && page.articles.length === page.pageSize;
 
 const props = defineProps<{ sources: Source[] }>();
 const emit = defineEmits<{ escape: [] }>();
@@ -20,12 +24,12 @@ const params = computed(() => ({
 const nothingAllowed = computed(() => allowedSourceIds.value?.length === 0);
 
 function fetchPage(page: number, query = params.value) {
-  return requestFetch<{ articles: Article[] }>("/api/articles", { query: { page, ...query } });
+  return requestFetch<ArticlePage>("/api/articles", { query: { page, ...query } });
 }
 
 const { data, status, error, refresh } = useAsyncData(
   "feed",
-  () => (nothingAllowed.value ? Promise.resolve({ articles: [] }) : fetchPage(1)),
+  () => (nothingAllowed.value ? Promise.resolve(NO_ARTICLES) : fetchPage(1)),
   { watch: [params] },
 );
 
@@ -39,9 +43,7 @@ let observer: IntersectionObserver | undefined;
 let generation = 0;
 
 const articles = computed(() => [...(data.value?.articles ?? []), ...laterArticles.value]);
-const hasMore = computed(
-  () => !exhausted.value && (data.value?.articles.length ?? 0) === PAGE_SIZE,
-);
+const hasMore = computed(() => !exhausted.value && data.value !== undefined && isFull(data.value));
 
 // A new first page replaces the list, so a page still in flight is stale.
 watch(data, () => {
@@ -66,7 +68,7 @@ async function loadMore() {
     if (current !== generation) return;
     laterArticles.value = [...laterArticles.value, ...next.articles];
     nextPage.value++;
-    exhausted.value = next.articles.length < PAGE_SIZE;
+    exhausted.value = !isFull(next);
   } catch {
     if (current === generation) moreFailed.value = true;
   } finally {
@@ -122,8 +124,7 @@ const emptyText = computed(() => {
     );
     parts.push(`${names.length === 1 ? "la fuente" : "las fuentes"} ${listFormat.format(names)}`);
   }
-  if (parts.length === 0)
-    return "Los feeds se actualizan cada 15 minutos y las cuentas de Instagram cada hora.";
+  if (parts.length === 0) return CADENCE;
   const hint =
     parts.length === 1 && q.value ? "Prueba con otras palabras." : "Prueba con menos filtros.";
   return `No hay artículos para ${listFormat.format(parts)}. ${hint}`;

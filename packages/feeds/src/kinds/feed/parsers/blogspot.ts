@@ -1,7 +1,8 @@
-import type { RawItem, NormalizedArticle } from "../types";
+import type { Article } from "../../../types";
+import type { FeedItem } from "../fetch";
 import { identityParser } from "./identity";
 
-export function blogspotParser(item: RawItem): NormalizedArticle {
+export function blogspotParser(item: FeedItem): Article {
   const base = identityParser(item);
 
   const cleaned =

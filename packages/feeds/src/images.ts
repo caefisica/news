@@ -1,4 +1,5 @@
-import type { NormalizedArticle, Source } from "./types";
+import { guidsWithRemoteImage, setImages } from "./store";
+import type { Article, Source } from "./types";
 
 const TIMEOUT_MS = 10_000;
 // The app serves a copy from its own origin, so nothing that can run script.
@@ -14,11 +15,11 @@ async function copy(url: string, key: string, bucket: R2Bucket): Promise<void> {
 }
 
 // Source image links expire, so each stored article that still has one gets a
-// copy while the feed offers a fresh link. A failed copy keeps the link and is
-// tried again on the next check. Only database writes reject.
+// copy while the source offers a fresh link. A failed copy keeps the link and
+// is tried again on the next check. Only database writes reject.
 export async function keepImages(
   source: Source,
-  articles: NormalizedArticle[],
+  articles: Article[],
   db: D1Database,
   bucket: R2Bucket,
 ): Promise<void> {
@@ -27,32 +28,24 @@ export async function keepImages(
     return;
   }
 
-  const { results } = await db
-    .prepare("SELECT guid FROM articles WHERE source_id = ? AND image LIKE 'http%'")
-    .bind(source.id)
-    .all<{ guid: string }>();
-  const remote = new Set(results.map((row) => row.guid));
+  const remote = await guidsWithRemoteImage(db, source.id);
   const pending = offered.filter((a) => remote.has(a.guid));
 
   const copies = await Promise.allSettled(
-    pending.map(async (a) => {
-      const key = `${source.id}/${encodeURIComponent(a.guid)}`;
-      await copy(a.image!, key, bucket);
-      return db
-        .prepare("UPDATE articles SET image = ? WHERE source_id = ? AND guid = ?")
-        .bind(`/images/${key}`, source.id, a.guid);
+    pending.map(async ({ guid, image }) => {
+      const key = `${source.id}/${encodeURIComponent(guid)}`;
+      await copy(image!, key, bucket);
+      return { guid, path: `/images/${key}` };
     }),
   );
 
-  const updates = copies.flatMap((c) => (c.status === "fulfilled" ? [c.value] : []));
-  if (updates.length > 0) {
-    await db.batch(updates);
-  }
+  const copied = copies.flatMap((c) => (c.status === "fulfilled" ? [c.value] : []));
+  await setImages(db, source.id, copied);
 
   const failed = copies.find((c) => c.status === "rejected");
   if (failed) {
     console.error(
-      `[${source.name}] ${pending.length - updates.length} images not copied: ${String(failed.reason)}`,
+      `[${source.name}] ${pending.length - copied.length} images not copied: ${String(failed.reason)}`,
     );
   }
 }

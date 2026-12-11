@@ -1,10 +1,9 @@
 # Database
 
 The project uses one Cloudflare D1 database. Its name and id are in
-[`server/db/database.json`](../server/db/database.json). The two
-`cloudflare.config.ts` files read the D1 details from there. The shared
-Cloudflare account ID is in
-[`server/cloudflare.json`](../server/cloudflare.json).
+[`db/database.json`](../db/database.json). The two `cloudflare.config.ts` files
+read the D1 details from there. The shared Cloudflare account ID is in
+[`cloudflare.json`](../cloudflare.json).
 [`scripts/migrate.ts`](../scripts/migrate.ts) and
 [`scripts/ingest.ts`](../scripts/ingest.ts) read the D1 details from there.
 
@@ -12,19 +11,19 @@ Cloudflare account ID is in
 
 ### `sources`
 
-| Column            | Type                  | Meaning                                                     |
-| ----------------- | --------------------- | ----------------------------------------------------------- |
-| `id`              | `INTEGER` (key)       | Identifier.                                                 |
-| `name`            | `TEXT`                | The name the reader sees.                                   |
-| `url`             | `TEXT`, unique        | The feed, Instagram profile or OpenAlex query URL.          |
-| `enabled`         | `INTEGER`, 1          | With `0`, the source is not checked and not in the API.     |
-| `kind`            | `TEXT`, `'feed'`      | How the items are fetched: `feed`, `instagram`, `openalex`. |
-| `parser`          | `TEXT`, may be `NULL` | How each item is read. See [parsers](sources.md#parsers).   |
-| `category`        | `TEXT`, may be `NULL` | `becas`, `institucional`, `divulgacion` or `ciencia`.       |
-| `language`        | `TEXT`, `'es'`        | ISO 639-1 code of the source's language.                    |
-| `last_fetched_at` | `INTEGER`             | Last successful check, in Unix seconds.                     |
-| `last_error`      | `TEXT`                | Reason for the last failed check. `NULL` when it worked.    |
-| `created_at`      | `INTEGER`             | Creation time, in Unix seconds.                             |
+| Column            | Type                  | Meaning                                                         |
+| ----------------- | --------------------- | --------------------------------------------------------------- |
+| `id`              | `INTEGER` (key)       | Identifier.                                                     |
+| `name`            | `TEXT`                | The name the reader sees.                                       |
+| `url`             | `TEXT`, unique        | The feed, Instagram profile or OpenAlex query URL.              |
+| `enabled`         | `INTEGER`, 1          | With `0`, the source is not checked and not in the API.         |
+| `kind`            | `TEXT`, `'feed'`      | How the items are fetched: `feed`, `instagram`, `openalex`.     |
+| `parser`          | `TEXT`, may be `NULL` | How a feed's items are read. See [parsers](sources.md#parsers). |
+| `category`        | `TEXT`, may be `NULL` | `becas`, `institucional`, `divulgacion` or `ciencia`.           |
+| `language`        | `TEXT`, `'es'`        | ISO 639-1 code of the source's language.                        |
+| `last_fetched_at` | `INTEGER`             | Last successful check, in Unix seconds.                         |
+| `last_error`      | `TEXT`                | Reason for the last failed check. `NULL` when it worked.        |
+| `created_at`      | `INTEGER`             | Creation time, in Unix seconds.                                 |
 
 Any other `category` shows as is in the interface, and the sidebar has no filter
 for it. `INSERT` leaves `kind` as `feed` and `language` as `es` when you omit
@@ -49,11 +48,18 @@ them.
 The pair `(source_id, guid)` is unique. The indexes are `idx_articles_published`
 and `idx_articles_source`.
 
+## Views
+
+`visible_articles` is what a reader sees: the articles of sources with
+`enabled = 1` that are not labelled `skip`, with the source's `name` (as
+`source_name`), `category` and `language`. The [API](api.md) reads articles only
+through it. A change to what a reader sees is a change to this view, in a new
+migration that drops and creates it again.
+
 ## Migrations
 
-Migrations are numbered SQL files in
-[`server/db/migrations`](../server/db/migrations). They define the schema and
-also the sources.
+Migrations are numbered SQL files in [`db/migrations`](../db/migrations). They
+define the schema and also the sources.
 
 - Existing files are numbered in sequence and named in English for what they
   change, such as `0008_add_instagram_sources.sql`.

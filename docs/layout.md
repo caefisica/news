@@ -7,8 +7,9 @@ The repository is a Bun workspace (`workspaces` in
 app/                    Nuxt 4 interface
 server/api/             API routes
 server/routes/          the route that serves the copied covers
-server/cloudflare.json  shared Cloudflare account configuration
-server/db/              migrations and the D1 database name and id
+shared/types/           the API types, read by the server and the app
+cloudflare.json         shared Cloudflare account configuration
+db/                     migrations and the D1 database name and id
 packages/feeds/         shared ingest logic (@news-reader/feeds)
 workers/ingest/         cron and queue worker that ingests the sources
 scripts/                migration and ingest from the terminal
@@ -19,36 +20,39 @@ docs/                   this documentation
 
 ## `app/`
 
-| Folder         | Contents                                                                                |
-| -------------- | --------------------------------------------------------------------------------------- |
-| `pages/`       | The routes `/` (articles), `/guardados`, `/sources` and `/about`.                       |
-| `components/`  | Interface components, such as the sidebar, the article list and detail, and the search. |
-| `composables/` | View filters, sources, saved articles and a media-query helper.                         |
-| `utils/`       | Dates, source colors and the guard that keeps shortcuts out of typing.                  |
-| `layouts/`     | The layout with the sidebar.                                                            |
-| `types/`       | The `Article` and `Source` types of the interface.                                      |
-| `assets/css/`  | Global styles and design tokens.                                                        |
+| Folder         | Contents                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| `pages/`       | The routes `/` (articles), `/guardados`, `/sources` and `/about`.                         |
+| `components/`  | Interface components, such as the sidebar, the article list and detail, and the search.   |
+| `composables/` | View filters, sources, saved articles and a media-query helper.                           |
+| `utils/`       | Dates, source colors, the check cadence and the guard that keeps shortcuts out of typing. |
+| `layouts/`     | The layout with the sidebar.                                                              |
+| `assets/css/`  | Global styles and design tokens.                                                          |
 
 [Web app](app.md) describes how these pieces behave.
 
 ## `packages/feeds/src/`
 
-| Path          | Responsibility                                                              |
-| ------------- | --------------------------------------------------------------------------- |
-| `process.ts`  | `processSource` and `listEnabledSources`: they store articles and failures. |
-| `fetchers.ts` | Picks how to download, by `kind`.                                           |
-| `fetch.ts`    | Downloads and reads RSS and Atom feeds.                                     |
-| `instagram/`  | Downloads the posts of an account.                                          |
-| `parsers/`    | One parser per kind of source, and their registry.                          |
-| `images.ts`   | `keepImages`: copies covers to R2.                                          |
-| `schedule.ts` | `dueSources` and the cadence by `kind`.                                     |
-| `errors.ts`   | `SourceError`, a failure with a reason for the reader.                      |
-| `types.ts`    | `Source`, `RawItem` and `NormalizedArticle`.                                |
-| `index.ts`    | The package's public exports.                                               |
+| Path                | Responsibility                                                    |
+| ------------------- | ----------------------------------------------------------------- |
+| `ingest.ts`         | `ingestSource`: checks one source and records the result.         |
+| `kinds/index.ts`    | The registry: how each `kind` fetches, and its fixed label.       |
+| `kinds/feed/`       | Downloads RSS and Atom feeds, and the feed parsers in `parsers/`. |
+| `kinds/instagram/`  | Downloads the posts of an account and builds their titles.        |
+| `kinds/openalex.ts` | Reads a works query from OpenAlex.                                |
+| `store.ts`          | Every SQL statement of the ingest.                                |
+| `images.ts`         | `keepImages`: copies covers to R2.                                |
+| `classify.ts`       | `classifyNew`: labels new articles with Workers AI.               |
+| `schedule.ts`       | `dueSources`, the cron and the cadence by `kind`.                 |
+| `text.ts`           | Cleans, cuts and dates the text of an item.                       |
+| `errors.ts`         | `SourceError`, a failure with a reason for the reader.            |
+| `types.ts`          | `Source`, `Article` and `Label`.                                  |
+| `index.ts`          | The package's public exports.                                     |
 
 The package also exposes `@news-reader/feeds/schedule` as a standalone import.
-The app uses it so the `/sources` page can show the cadence.
-[Architecture](architecture.md) explains how the other pieces fit together.
+The app reads it in [`app/utils/cadence.ts`](../app/utils/cadence.ts) to show
+the cadence. [Architecture](architecture.md) explains how the other pieces fit
+together.
 
 ## Configuration
 

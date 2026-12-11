@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import type { SQLInputValue } from "node:sqlite";
 
-const dir = new URL("../server/db/migrations/", import.meta.url);
+const dir = new URL("../db/migrations/", import.meta.url);
 
 export const files = readdirSync(dir).toSorted();
 
@@ -42,6 +42,10 @@ class Statement {
 
   all() {
     return this.settle(() => ({ results: this.db.prepare(this.sql).all(...this.values) }));
+  }
+
+  first() {
+    return this.settle(() => this.db.prepare(this.sql).get(...this.values) ?? null);
   }
 
   private settle<T>(work: () => T): Promise<T> {

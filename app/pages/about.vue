@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { CHECKS } from "~/utils/cadence";
+
 useSeoMeta({
   title: "Acerca",
   description: "Agregador de noticias de física y ciencia para la comunidad científica peruana.",
@@ -18,10 +20,10 @@ useSeoMeta({
 
         <h2>Cómo funciona</h2>
         <p>
-          Un sistema automático revisa los feeds cada 15 minutos, las cuentas de Instagram cada hora
-          y los artículos científicos de autores en Perú (según OpenAlex) cada 6 horas. Guarda todo
-          en una base de datos y la página principal lo muestra directamente, sin que tu navegador
-          tenga que contactar cada fuente por separado.
+          Un sistema automático revisa los feeds {{ CHECKS.feeds }}, las cuentas de Instagram
+          {{ CHECKS.instagram }} y los artículos científicos de autores en Perú (según OpenAlex)
+          {{ CHECKS.papers }}. Guarda todo en una base de datos y la página principal lo muestra
+          directamente, sin que tu navegador tenga que contactar cada fuente por separado.
         </p>
         <p>
           Un modelo automático oculta la publicidad institucional: ceremonias, saludos, deportes y

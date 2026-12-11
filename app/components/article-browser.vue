@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Article } from "~/types/news";
+import type { Article } from "#shared/types/news";
 import { ignoreShortcut } from "~/utils/keys";
 
 const WIDTH_KEY = "nr:detail-width";

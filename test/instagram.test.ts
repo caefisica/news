@@ -6,8 +6,7 @@ import type { DatabaseSync } from "node:sqlite";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { processSource } from "../packages/feeds/src/index";
-import type { Source } from "../packages/feeds/src/index";
+import { ingestSource } from "../packages/feeds/src/index";
 import { d1, migrate, r2 } from "./db";
 
 interface Edge {
@@ -93,19 +92,26 @@ const BEFORE = 1_000;
 
 function setup(account: string) {
   const db = migrate();
-  db.prepare(
-    `INSERT INTO sources (name, url, kind, parser, category, last_fetched_at)
-     VALUES ('Prueba', ?, 'instagram', 'instagram', 'institucional', ?)`,
-  ).run(`${base}/${account}/`, BEFORE);
-  const row = db
-    .prepare("SELECT id, name, url, kind, parser, category FROM sources WHERE name = 'Prueba'")
-    .get() as unknown as Source;
-  return { db, row };
+  const { lastInsertRowid } = db
+    .prepare(
+      `INSERT INTO sources (name, url, kind, category, last_fetched_at)
+       VALUES ('Prueba', ?, 'instagram', 'institucional', ?)`,
+    )
+    .run(`${base}/${account}/`, BEFORE);
+  return { db, id: Number(lastInsertRowid) };
+}
+
+function check(db: DatabaseSync, id: number, bucket = r2().bucket) {
+  return ingestSource(id, { DB: d1(db), IMAGES: bucket });
+}
+
+function moveTo(db: DatabaseSync, id: number, url: string) {
+  db.prepare("UPDATE sources SET url = ? WHERE id = ?").run(url, id);
 }
 
 async function ingest(account: string) {
-  const { db, row } = setup(account);
-  await processSource(row, d1(db), r2().bucket);
+  const { db, id } = setup(account);
+  await check(db, id);
   return db;
 }
 
@@ -181,11 +187,11 @@ describe("an article from a post", () => {
   });
 
   it("stores each post once however often it runs", async () => {
-    const { db, row } = setup("gft.unmsm");
-    await processSource(row, d1(db), r2().bucket);
+    const { db, id } = setup("gft.unmsm");
+    await check(db, id);
     expect(articles(db)).toHaveLength(12);
 
-    await processSource(row, d1(db), r2().bucket);
+    await check(db, id);
     expect(articles(db)).toHaveLength(12);
     expect(state(db).last_error).toBeNull();
     expect(state(db).last_fetched_at).toBeGreaterThan(BEFORE);
@@ -195,21 +201,21 @@ describe("an article from a post", () => {
 describe("a post's cover", () => {
   it("keeps the source link until a copy succeeds", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const { db, row } = setup("gft.unmsm");
+    const { db, id } = setup("gft.unmsm");
     const { bucket, objects } = r2();
     const images = () => articles(db).map((a) => a.image);
 
     coverStatus = 403;
-    await processSource(row, d1(db), bucket);
+    await check(db, id, bucket);
     expect(images()).toEqual(Array(12).fill(`${base}/cover.jpg`));
     expect(state(db).last_error).toBeNull();
     expect(objects.size).toBe(0);
 
     coverStatus = 200;
-    await processSource(row, d1(db), bucket);
-    expect(images()).toEqual(articles(db).map((a) => `/images/${row.id}/${a.guid}`));
+    await check(db, id, bucket);
+    expect(images()).toEqual(articles(db).map((a) => `/images/${id}/${a.guid}`));
     expect([...objects]).toEqual(
-      expect.arrayContaining([[`${row.id}/${articles(db)[0]!.guid}`, "image/jpeg"]]),
+      expect.arrayContaining([[`${id}/${articles(db)[0]!.guid}`, "image/jpeg"]]),
     );
     expect(objects.size).toBe(12);
   });
@@ -230,12 +236,12 @@ const failures: [string, string, string][] = [
 
 describe("a failing account", () => {
   it.each(failures)("records %s and keeps what was stored", async (_label, account, reason) => {
-    const { db, row } = setup(account);
+    const { db, id } = setup(account);
     db.prepare(
       "INSERT INTO articles (source_id, guid, title, link) VALUES (?, 'viejo', 'Anterior', 'https://www.instagram.com/p/viejo/')",
-    ).run(row.id);
+    ).run(id);
 
-    await processSource(row, d1(db), r2().bucket);
+    await check(db, id);
 
     expect(state(db)).toEqual({
       last_error: expect.stringContaining(reason),
@@ -245,9 +251,9 @@ describe("a failing account", () => {
   });
 
   it("records a server that is not there", async () => {
-    const { db, row } = setup("uni_oficial");
-    const url = "http://127.0.0.1:1/uni_oficial/";
-    await processSource({ ...row, url }, d1(db), r2().bucket);
+    const { db, id } = setup("uni_oficial");
+    moveTo(db, id, "http://127.0.0.1:1/uni_oficial/");
+    await check(db, id);
 
     expect(state(db)).toEqual({
       last_error: "No se pudo conectar con Instagram.",
@@ -256,11 +262,12 @@ describe("a failing account", () => {
   });
 
   it("clears the error once the account answers again", async () => {
-    const { db, row } = setup("redirect");
-    await processSource(row, d1(db), r2().bucket);
+    const { db, id } = setup("redirect");
+    await check(db, id);
     expect(state(db).last_error).not.toBeNull();
 
-    await processSource({ ...row, url: `${base}/uni_oficial/` }, d1(db), r2().bucket);
+    moveTo(db, id, `${base}/uni_oficial/`);
+    await check(db, id);
     expect(state(db).last_error).toBeNull();
     expect(state(db).last_fetched_at).toBeGreaterThan(BEFORE);
   });

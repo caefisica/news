@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { dueSources, parseItem, shortcodeTime } from "../packages/feeds/src/index";
+import { dueSources } from "../packages/feeds/src/index";
 import type { Source } from "../packages/feeds/src/index";
+import { shortcodeTime } from "../packages/feeds/src/kinds/instagram/fetch";
+import { postTitle } from "../packages/feeds/src/kinds/instagram/title";
 
 describe("shortcodeTime", () => {
   // Image posts land within a few seconds of the page time. A reel can land up to a minute before it.
@@ -25,8 +27,7 @@ describe("shortcodeTime", () => {
   });
 });
 
-const title = (description: string) =>
-  parseItem({ guid: "x", link: "l", author: "cuenta", description }, "instagram").title;
+const title = (caption: string) => postTitle(caption, "cuenta");
 
 describe("instagram titles", () => {
   it("takes the first line", () => {

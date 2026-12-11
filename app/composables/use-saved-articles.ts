@@ -1,4 +1,4 @@
-import type { Article } from "~/types/news";
+import type { Article } from "#shared/types/news";
 import { isValidTimestamp } from "~/utils/dates";
 
 const STORAGE_KEY = "nr:saved-articles";

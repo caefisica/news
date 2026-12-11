@@ -1,3 +1,5 @@
+// The read API's contract. The server handlers return these shapes and the app reads them.
+
 export interface Article {
   id: number;
   title: string;
@@ -11,6 +13,12 @@ export interface Article {
   // Optional because saved articles in localStorage predate these columns.
   language?: string;
   image?: string | null;
+}
+
+export interface ArticlePage {
+  articles: Article[];
+  page: number;
+  pageSize: number;
 }
 
 export interface Source {

@@ -1,4 +1,4 @@
-import { SourceError } from "../errors";
+import { SourceError } from "../../errors";
 
 // Instagram retires persisted queries. A retired id answers "document not found".
 const PROFILE_POSTS = {

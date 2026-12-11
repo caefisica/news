@@ -3,19 +3,20 @@
 A source is one row of the `sources` table (see [database](database.md)). Two
 columns decide how it is processed:
 
-- `kind` says how the items are fetched: `feed`, `instagram` or `openalex`.
-- `parser` says how each item is read.
+- `kind` says how the articles are fetched and read: `feed`, `instagram` or
+  `openalex`.
+- `parser` says how each item of a feed is read. Other kinds leave it `NULL`.
 
-The `SourceKind` type and the table of fetchers are in
-[`types.ts`](../packages/feeds/src/types.ts) and
-[`fetchers.ts`](../packages/feeds/src/fetchers.ts). To register a new source, go
-to [adding a source](adding-a-source.md).
+The kinds registry is in
+[`kinds/index.ts`](../packages/feeds/src/kinds/index.ts). To register a new
+source, go to [adding a source](adding-a-source.md).
 
 ## Feeds
 
-`kind = 'feed'` is the default. [`fetch.ts`](../packages/feeds/src/fetch.ts)
-downloads the URL with the user agent `caefisica-news-reader/1.0` and a timeout
-of 10 seconds. It fails in these cases:
+`kind = 'feed'` is the default.
+[`kinds/feed/fetch.ts`](../packages/feeds/src/kinds/feed/fetch.ts) downloads the
+URL with the user agent `caefisica-news-reader/1.0` and a timeout of 10 seconds.
+It fails in these cases:
 
 - The source answers with a status code that is not 2xx.
 - The response is not XML, or its root element is not `rss`, `feed` or
@@ -29,7 +30,7 @@ That value, with the source, is the article's unique key.
 ## Instagram accounts
 
 `kind = 'instagram'` reads the latest posts of a public account. The code is in
-[`packages/feeds/src/instagram/`](../packages/feeds/src/instagram).
+[`packages/feeds/src/kinds/instagram/`](../packages/feeds/src/kinds/instagram).
 
 The request is anonymous. It uses no login or cookies, makes one GraphQL request
 per account per check, and asks for the 12 most recent posts. Its header and
@@ -42,15 +43,15 @@ form values identify nobody.
 - **Link.** It is `/p/<code>/`, or `/reel/<code>/` for a reel.
 - **Date.** The grid has no date. The date is computed from the post's
   shortcode, which encodes the creation time
-  ([`shortcodeTime`](../packages/feeds/src/instagram/fetch.ts)). For a reel it
-  can be up to one minute earlier than the time Instagram shows.
+  ([`shortcodeTime`](../packages/feeds/src/kinds/instagram/fetch.ts)). For a
+  reel it can be up to one minute earlier than the time Instagram shows.
 - **Image.** The post's cover image (`display_uri`). Its link expires, so the
   [ingest](architecture.md#the-ingest-flow) keeps a copy.
 
 The query uses a persisted-query identifier (`docId`) in
-[`graphql.ts`](../packages/feeds/src/instagram/graphql.ts). Instagram retires
-these identifiers from time to time. When that happens, the source fails with
-the message
+[`graphql.ts`](../packages/feeds/src/kinds/instagram/graphql.ts). Instagram
+retires these identifiers from time to time. When that happens, the source fails
+with the message
 `Instagram rechazó la consulta. Puede que el identificador de la consulta haya cambiado.`
 and `docId` needs an update.
 
@@ -58,7 +59,7 @@ and `docId` needs an update.
 
 `kind = 'openalex'` reads scientific works from
 [OpenAlex](https://docs.openalex.org). The source URL is a `works` query with a
-`filter`. [`openalex/fetch.ts`](../packages/feeds/src/openalex/fetch.ts) adds a
+`filter`. [`kinds/openalex.ts`](../packages/feeds/src/kinds/openalex.ts) adds a
 publication window of the last 60 days and asks for the 100 newest works. A
 paper can reach OpenAlex weeks after its publication date, so the window is
 long, and a refused request loses nothing.
@@ -75,20 +76,21 @@ is refused.
 
 ## Parsers
 
-The registry is in [`parsers/index.ts`](../packages/feeds/src/parsers/index.ts).
-A null or unknown key uses `identity`.
+A feed's parser reads each item. The registry is in
+[`kinds/feed/parsers/index.ts`](../packages/feeds/src/kinds/feed/parsers/index.ts).
+A `NULL` key uses `identity`. An unknown key fails the check, and the log names
+it: `unknown parser "<key>"`.
 
 | Parser      | Use it for                                                                                           |
 | ----------- | ---------------------------------------------------------------------------------------------------- |
 | `identity`  | Standard RSS and Atom feeds.                                                                         |
 | `blogspot`  | Blogger feeds. It strips the "Posted by" and "No comments" footers and keeps only the author's name. |
 | `gobpe`     | `gob.pe` feeds. It skips collection pages and links to the article.                                  |
-| `instagram` | Instagram posts. It builds the title from the first non-empty caption line.                          |
 | `aps`       | APS Physics. It strips the author line and the "Published" footer from the summary.                  |
 | `wordpress` | WordPress feeds. It strips the "appeared first on" footer from the summary.                          |
 
-Every parser returns a normalized article (`guid`, `title`, `link`,
-`description`, `author`, `image`, `published_at`).
+Every kind returns a normalized article (`guid`, `title`, `link`, `description`,
+`author`, `image`, `published_at`).
 
 - `identity` strips HTML tags from the summary. A summary longer than 300
   characters is cut there and ends with `…`. The date comes from `pubDate`,
@@ -98,9 +100,10 @@ Every parser returns a normalized article (`guid`, `title`, `link`,
   pages. It gives them an empty `guid`, so they are not stored. It uses the
   `guid` as the link when that is a URL, because the feed's `<link>` points to
   the collection.
-- `instagram` takes the first non-empty line of the caption as the title. A line
-  of up to 120 characters is the title as is. A longer line is cut in one of two
-  ways:
+- An Instagram post's title
+  ([`kinds/instagram/title.ts`](../packages/feeds/src/kinds/instagram/title.ts))
+  is the first non-empty line of the caption. A line of up to 120 characters is
+  the title as is. A longer line is cut in one of two ways:
   - At the last sentence end within the first 120 characters, if at least 40
     characters come before it. A sentence end is `.`, `!`, `?` or `…` followed
     by whitespace. The title keeps that mark and gets no `…`. A full stop after
@@ -165,7 +168,7 @@ per source per check. `bun run ingest` does not classify.
 
 A failed check deletes no articles and does not count as a successful check. The
 check fails when the download, the parsing or the write to the database fails.
-[`process.ts`](../packages/feeds/src/process.ts) logs `fetch failed` with the
+[`ingest.ts`](../packages/feeds/src/ingest.ts) logs `check failed` with the
 reason, stores the reason in `sources.last_error` and leaves `last_fetched_at`
 at the last successful check.
 
@@ -175,14 +178,14 @@ The reasons are Spanish messages for the reader, thrown as `SourceError`
 `SourceError` in these cases:
 
 - Feed: an HTTP response that is not 2xx
-  ([`fetch.ts`](../packages/feeds/src/fetch.ts)), or a page that is not an RSS
-  or Atom feed.
+  ([`kinds/feed/fetch.ts`](../packages/feeds/src/kinds/feed/fetch.ts)), or a
+  page that is not an RSS or Atom feed.
 - Instagram, before the request
-  ([`instagram/fetch.ts`](../packages/feeds/src/instagram/fetch.ts)): the source
-  URL is not an account URL.
+  ([`kinds/instagram/fetch.ts`](../packages/feeds/src/kinds/instagram/fetch.ts)):
+  the source URL is not an account URL.
 - Instagram, in the request
-  ([`instagram/graphql.ts`](../packages/feeds/src/instagram/graphql.ts)): no
-  connection, a redirect to the login page (302), a rate limit (429), another
+  ([`kinds/instagram/graphql.ts`](../packages/feeds/src/kinds/instagram/graphql.ts)):
+  no connection, a redirect to the login page (302), a rate limit (429), another
   HTTP rejection, an empty response, a response that is not JSON, a request that
   asks for login, a rate-limit error in the body, a rejected query (see
   `docId`), an account that does not exist, or a response in an unexpected
@@ -194,5 +197,6 @@ The `/sources` page ([`app/pages/sources.vue`](../app/pages/sources.vue)) lists
 the enabled sources with their category, their article count and the last
 successful check (`Todavía no` if there has been none). When `last_error` has a
 value, the page shows `No se pudo revisar:` and the reason under the name. The
-footnote repeats the cadence, built from the constants in `schedule.ts`. The
-next successful check clears `last_error`.
+footnote repeats the cadence, built in
+[`app/utils/cadence.ts`](../app/utils/cadence.ts) from the constants in
+`schedule.ts`. The next successful check clears `last_error`.

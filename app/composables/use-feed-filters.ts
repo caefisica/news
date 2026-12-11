@@ -1,6 +1,6 @@
 import type { LocationQuery } from "vue-router";
 
-import type { Source } from "~/types/news";
+import type { Source } from "#shared/types/news";
 
 export const CATEGORIES = [
   { id: "becas", label: "Becas", icon: "solar:diploma-linear" },

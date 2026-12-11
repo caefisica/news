@@ -1,7 +1,8 @@
 import type { Source, SourceKind } from "./types";
 
-// The ingest worker's cron period. Keep it equal to the schedule in its cloudflare.config.ts.
+// The ingest worker's cron period. Its trigger is built from `CRON_SCHEDULE`.
 export const CRON_INTERVAL_MINUTES = 15;
+export const CRON_SCHEDULE = `*/${CRON_INTERVAL_MINUTES} * * * *`;
 
 // Instagram throttles datacenter IPs and a Worker is one, so it is asked less
 // often than a feed. It must be a multiple of the cron period.

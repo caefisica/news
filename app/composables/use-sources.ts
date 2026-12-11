@@ -1,4 +1,4 @@
-import type { Source } from "~/types/news";
+import type { Source } from "#shared/types/news";
 
 // The sidebar, the feed and the sources page share one request.
 export async function useSources() {

@@ -5,9 +5,13 @@ import type { DatabaseSync } from "node:sqlite";
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { fetchFeed, parseItem, processSource } from "../packages/feeds/src/index";
-import type { Source } from "../packages/feeds/src/index";
+import { ingestSource } from "../packages/feeds/src/index";
+import { fetchFeed } from "../packages/feeds/src/kinds/feed/fetch";
+import type { FeedItem } from "../packages/feeds/src/kinds/feed/fetch";
+import { parserFor } from "../packages/feeds/src/kinds/feed/parsers/index";
 import { d1, migrate, r2 } from "./db";
+
+const parseItem = (item: FeedItem, parser: string | null) => parserFor(parser)(item);
 
 const wordpress = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -220,17 +224,21 @@ afterAll(() => {
   server.close();
 });
 
-function addSource(db: DatabaseSync, path: string) {
-  db.prepare(
-    "INSERT INTO sources (name, url, parser, category) VALUES ('Prueba', ?, 'gobpe', 'institucional')",
-  ).run(`${base}${path}`);
-  return db
-    .prepare("SELECT id, name, url, kind, parser, category FROM sources WHERE name = 'Prueba'")
-    .get() as unknown as Source;
+function addSource(db: DatabaseSync, path: string, parser = "gobpe") {
+  const { lastInsertRowid } = db
+    .prepare(
+      "INSERT INTO sources (name, url, parser, category) VALUES ('Prueba', ?, ?, 'institucional')",
+    )
+    .run(`${base}${path}`, parser);
+  return Number(lastInsertRowid);
 }
 
-function ingestInto(db: DatabaseSync, path: string) {
-  return processSource(addSource(db, path), d1(db), r2().bucket);
+function check(db: DatabaseSync, id: number) {
+  return ingestSource(id, { DB: d1(db), IMAGES: r2().bucket });
+}
+
+function ingestInto(db: DatabaseSync, path: string, parser?: string) {
+  return check(db, addSource(db, path, parser));
 }
 
 function ingest(path: string) {
@@ -348,7 +356,7 @@ describe("identity parser", () => {
   });
 });
 
-describe("processSource", () => {
+describe("ingestSource", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -356,10 +364,10 @@ describe("processSource", () => {
   it("logs how many articles were inserted, already stored and skipped", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     const db = migrate();
-    const source = addSource(db, "/gobpe");
+    const id = addSource(db, "/gobpe");
 
-    await processSource(source, d1(db), r2().bucket);
-    await processSource(source, d1(db), r2().bucket);
+    await check(db, id);
+    await check(db, id);
 
     expect(log.mock.calls.map(([line]) => line)).toEqual([
       "[Prueba] inserted 1, ignored 0 already stored, skipped 1 without guid, title or link",
@@ -372,7 +380,7 @@ describe("processSource", () => {
 
     const db = await ingest("/missing");
 
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("[Prueba] fetch failed"));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("[Prueba] check failed"));
     expect(
       db.prepare("SELECT last_error, last_fetched_at FROM sources WHERE name = 'Prueba'").get(),
     ).toEqual({
@@ -388,10 +396,31 @@ describe("processSource", () => {
 
     await expect(ingestInto(db, "/gobpe")).rejects.toThrow("full");
 
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("[Prueba] fetch failed"));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("[Prueba] check failed"));
     expect(db.prepare("SELECT last_error FROM sources WHERE name = 'Prueba'").get()).toEqual({
       last_error: "No se pudo revisar la fuente por un error inesperado.",
     });
+  });
+
+  it("records a source whose parser does not exist instead of guessing one", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const db = migrate();
+
+    await ingestInto(db, "/gobpe", "gobpe-typo");
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('unknown parser "gobpe-typo"'));
+    expect(db.prepare("SELECT count(*) AS n FROM articles").get()).toEqual({ n: 0 });
+  });
+
+  it("does not check a source disabled after it was queued", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const db = migrate();
+    const id = addSource(db, "/gobpe");
+    db.prepare("UPDATE sources SET enabled = 0 WHERE id = ?").run(id);
+
+    await check(db, id);
+
+    expect(db.prepare("SELECT count(*) AS n FROM articles").get()).toEqual({ n: 0 });
   });
 });
 

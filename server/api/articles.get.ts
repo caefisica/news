@@ -1,44 +1,43 @@
-export default defineEventHandler(async (event) => {
+import type { Article, ArticlePage } from "#shared/types/news";
+
+const PAGE_SIZE = 20;
+
+export default defineEventHandler(async (event): Promise<ArticlePage> => {
   const { DB }: { DB: D1Database } = event.context.cloudflare.env;
 
   const query = getQuery(event);
   const page = Math.max(1, Number(query.page) || 1);
-  const pageSize = 20;
-  const offset = (page - 1) * pageSize;
 
   const sourceIds = query.source_id
     ? String(query.source_id).split(",").map(Number).filter(Boolean)
-    : null;
+    : [];
+  const search = query.q ? String(query.q).trim() : "";
 
-  const search = query.q ? String(query.q).trim() : null;
-
-  let sql = `
-    SELECT
-      a.id, a.title, a.link, a.description, a.author, a.image, a.published_at,
-      s.id AS source_id, s.name AS source_name, s.category, s.language
-    FROM articles a
-    JOIN sources s ON a.source_id = s.id
-    WHERE s.enabled = 1 AND a.label IS NOT 'skip'
-  `;
+  const conditions: string[] = [];
   const bindings: (string | number)[] = [];
 
-  if (sourceIds && sourceIds.length > 0) {
-    sql += ` AND a.source_id IN (${sourceIds.map(() => "?").join(",")})`;
+  if (sourceIds.length > 0) {
+    conditions.push(`source_id IN (${sourceIds.map(() => "?").join(",")})`);
     bindings.push(...sourceIds);
   }
 
   if (search) {
     const pattern = `%${search.replaceAll(/[\\%_]/gu, "\\$&")}%`;
-    sql += ` AND (a.title LIKE ? ESCAPE '\\' OR a.description LIKE ? ESCAPE '\\')`;
+    conditions.push(`(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')`);
     bindings.push(pattern, pattern);
   }
 
-  sql += ` ORDER BY a.published_at DESC, a.id DESC LIMIT ? OFFSET ?`;
-  bindings.push(pageSize, offset);
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const { results } = await DB.prepare(`
+      SELECT id, title, link, description, author, image, published_at,
+        source_id, source_name, category, language
+      FROM visible_articles
+      ${where}
+      ORDER BY published_at DESC, id DESC
+      LIMIT ? OFFSET ?
+    `)
+    .bind(...bindings, PAGE_SIZE, (page - 1) * PAGE_SIZE)
+    .all<Article>();
 
-  const { results } = await DB.prepare(sql)
-    .bind(...bindings)
-    .all();
-
-  return { articles: results, page, pageSize };
+  return { articles: results, page, pageSize: PAGE_SIZE };
 });

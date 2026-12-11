@@ -2,9 +2,12 @@
 
 The app exposes two read-only `GET` routes that read D1 and answer JSON,
 implemented in [`server/api/articles.get.ts`](../server/api/articles.get.ts) and
-[`server/api/sources.get.ts`](../server/api/sources.get.ts). They include only
-sources with `enabled = 1`, and leave out articles labelled `skip` (see
-[filtering](sources.md#filtering)). A third route serves the copied covers.
+[`server/api/sources.get.ts`](../server/api/sources.get.ts). They read articles
+through the [`visible_articles`](database.md#views) view, so they include only
+sources with `enabled = 1` and leave out articles labelled `skip` (see
+[filtering](sources.md#filtering)). The response types are in
+[`shared/types/news.ts`](../shared/types/news.ts). A third route serves the
+copied covers.
 
 Dates are Unix seconds.
 
