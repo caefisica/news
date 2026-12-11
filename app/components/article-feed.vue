@@ -150,7 +150,7 @@ const statusText = computed(() => {
           tone="danger"
           icon="solar:cloud-cross-linear"
           title="No se pudieron cargar los artículos"
-          text="Revisa tu conexión e inténtalo de nuevo."
+          :text="loadErrorText(error)"
         >
           <button type="button" class="btn btn-primary" @click="refresh()">Reintentar</button>
         </StatePanel>
