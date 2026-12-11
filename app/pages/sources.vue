@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { CRON_INTERVAL_MINUTES, INSTAGRAM_INTERVAL_MINUTES } from "@news-reader/feeds/schedule";
+import {
+  CRON_INTERVAL_MINUTES,
+  INSTAGRAM_INTERVAL_MINUTES,
+  OPENALEX_INTERVAL_MINUTES,
+} from "@news-reader/feeds/schedule";
 
 import { dotClass } from "~/utils/sources";
 
@@ -30,10 +34,11 @@ function fetched(ts: number | null): string {
 }
 
 function every(minutes: number): string {
-  return minutes === 60 ? "cada hora" : `cada ${minutes} minutos`;
+  if (minutes < 60) return `cada ${minutes} minutos`;
+  return minutes === 60 ? "cada hora" : `cada ${minutes / 60} horas`;
 }
 
-const cadence = `Revisamos las fuentes web ${every(CRON_INTERVAL_MINUTES)} y las cuentas de Instagram ${every(INSTAGRAM_INTERVAL_MINUTES)}.`;
+const cadence = `Revisamos las fuentes web ${every(CRON_INTERVAL_MINUTES)}, las cuentas de Instagram ${every(INSTAGRAM_INTERVAL_MINUTES)} y los artículos científicos ${every(OPENALEX_INTERVAL_MINUTES)}.`;
 </script>
 
 <template>

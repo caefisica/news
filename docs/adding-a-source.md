@@ -14,6 +14,7 @@ the parser already exists. Before you start, read the
 | WordPress feed            | `feed`      | `wordpress`            |
 | APS Physics               | `feed`      | `aps`                  |
 | Public Instagram account  | `instagram` | `instagram`            |
+| OpenAlex works query      | `openalex`  | `identity`             |
 
 [Sources](sources.md#parsers) describes each parser. If the feed needs another
 one, write it in [`packages/feeds/src/parsers/`](../packages/feeds/src/parsers)

@@ -1,4 +1,4 @@
-export type SourceKind = "feed" | "instagram";
+export type SourceKind = "feed" | "instagram" | "openalex";
 
 export interface Source {
   id: number;

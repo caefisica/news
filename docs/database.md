@@ -12,19 +12,19 @@ Cloudflare account ID is in
 
 ### `sources`
 
-| Column            | Type                  | Meaning                                                   |
-| ----------------- | --------------------- | --------------------------------------------------------- |
-| `id`              | `INTEGER` (key)       | Identifier.                                               |
-| `name`            | `TEXT`                | The name the reader sees.                                 |
-| `url`             | `TEXT`, unique        | The feed URL or the Instagram profile URL.                |
-| `enabled`         | `INTEGER`, 1          | With `0`, the source is not checked and not in the API.   |
-| `kind`            | `TEXT`, `'feed'`      | How the items are fetched: `feed` or `instagram`.         |
-| `parser`          | `TEXT`, may be `NULL` | How each item is read. See [parsers](sources.md#parsers). |
-| `category`        | `TEXT`, may be `NULL` | `becas`, `institucional`, `divulgacion` or `ciencia`.     |
-| `language`        | `TEXT`, `'es'`        | ISO 639-1 code of the source's language.                  |
-| `last_fetched_at` | `INTEGER`             | Last successful check, in Unix seconds.                   |
-| `last_error`      | `TEXT`                | Reason for the last failed check. `NULL` when it worked.  |
-| `created_at`      | `INTEGER`             | Creation time, in Unix seconds.                           |
+| Column            | Type                  | Meaning                                                     |
+| ----------------- | --------------------- | ----------------------------------------------------------- |
+| `id`              | `INTEGER` (key)       | Identifier.                                                 |
+| `name`            | `TEXT`                | The name the reader sees.                                   |
+| `url`             | `TEXT`, unique        | The feed, Instagram profile or OpenAlex query URL.          |
+| `enabled`         | `INTEGER`, 1          | With `0`, the source is not checked and not in the API.     |
+| `kind`            | `TEXT`, `'feed'`      | How the items are fetched: `feed`, `instagram`, `openalex`. |
+| `parser`          | `TEXT`, may be `NULL` | How each item is read. See [parsers](sources.md#parsers).   |
+| `category`        | `TEXT`, may be `NULL` | `becas`, `institucional`, `divulgacion` or `ciencia`.       |
+| `language`        | `TEXT`, `'es'`        | ISO 639-1 code of the source's language.                    |
+| `last_fetched_at` | `INTEGER`             | Last successful check, in Unix seconds.                     |
+| `last_error`      | `TEXT`                | Reason for the last failed check. `NULL` when it worked.    |
+| `created_at`      | `INTEGER`             | Creation time, in Unix seconds.                             |
 
 Any other `category` shows as is in the interface, and the sidebar has no filter
 for it. `INSERT` leaves `kind` as `feed` and `language` as `es` when you omit

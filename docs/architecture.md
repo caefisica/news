@@ -53,8 +53,8 @@ folders.
    fetchItems ⇢ parseItem ⇢ INSERT OR IGNORE ⇢ keepImages ⇢ UPDATE sources
    ```
 
-   - `fetchItems` downloads by the source's `kind`: an XML feed or an Instagram
-     account.
+   - `fetchItems` downloads by the source's `kind`: an XML feed, an Instagram
+     account or an OpenAlex query.
    - `parseItem` turns each item into a normalized article, using the parser
      named in the `parser` column.
    - `INSERT OR IGNORE` stores the articles that have a `guid`, a `title` and a

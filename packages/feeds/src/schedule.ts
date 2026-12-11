@@ -7,9 +7,14 @@ export const CRON_INTERVAL_MINUTES = 15;
 // often than a feed. It must be a multiple of the cron period.
 export const INSTAGRAM_INTERVAL_MINUTES = 60;
 
+// OpenAlex allows a daily number of anonymous requests per IP, shared with
+// every other Worker on it, and its papers change slowly.
+export const OPENALEX_INTERVAL_MINUTES = 360;
+
 const INTERVAL_MINUTES: Record<SourceKind, number> = {
   feed: CRON_INTERVAL_MINUTES,
   instagram: INSTAGRAM_INTERVAL_MINUTES,
+  openalex: OPENALEX_INTERVAL_MINUTES,
 };
 
 // Pick the sources to fetch on the cron run scheduled at `scheduledTime`

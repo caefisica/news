@@ -3,7 +3,7 @@
 A source is one row of the `sources` table (see [database](database.md)). Two
 columns decide how it is processed:
 
-- `kind` says how the items are fetched: `feed` or `instagram`.
+- `kind` says how the items are fetched: `feed`, `instagram` or `openalex`.
 - `parser` says how each item is read.
 
 The `SourceKind` type and the table of fetchers are in
@@ -54,6 +54,21 @@ the message
 `Instagram rechazó la consulta. Puede que el identificador de la consulta haya cambiado.`
 and `docId` needs an update.
 
+## Papers
+
+`kind = 'openalex'` reads scientific works from
+[OpenAlex](https://docs.openalex.org). The source URL is a `works` query with a
+`filter`. [`openalex/fetch.ts`](../packages/feeds/src/openalex/fetch.ts) adds a
+publication window of the last 60 days, asks for the 100 newest works and sends
+no API key. A paper can reach OpenAlex weeks after its publication date, so the
+window is long, and a refused request loses nothing.
+
+- **Link.** The DOI, else the OpenAlex record.
+- **Authors.** Up to three who work in Peru, then `et al.`. A large
+  collaboration is cut at 100 authors, so its Peruvian authors can be missing.
+  Then the first three are named.
+- **Date.** The publication date, at noon UTC.
+
 ## Parsers
 
 The registry is in [`parsers/index.ts`](../packages/feeds/src/parsers/index.ts).
@@ -103,17 +118,19 @@ on each run:
 | ----------- | ---------------- |
 | `feed`      | Every 15 minutes |
 | `instagram` | Every hour       |
+| `openalex`  | Every 6 hours    |
 
 Instagram rate-limits data-center IPs, and a Worker uses one. So its accounts
-are checked less often.
+are checked less often. OpenAlex limits anonymous requests per IP each day.
 
 `dueSources` divides the scheduled time into 15-minute intervals. A source is
 due when that interval number is divisible by the number of intervals in its
-period: 1 for a feed and 4 for Instagram. So accounts are checked on the hour
-(UTC). `dueSources` keeps no state, so a source that cannot be downloaded or
-parsed is checked again when it is next due: 15 minutes later for a feed, on the
-next hour for Instagram. A failed write to the database is the exception. The
-queue [retries](architecture.md#the-ingest-flow) the whole message at once. The
+period: 1 for a feed, 4 for Instagram and 24 for OpenAlex. So accounts are
+checked on the hour (UTC), and papers at 00:00, 06:00, 12:00 and 18:00 UTC.
+`dueSources` keeps no state, so a source that cannot be downloaded or parsed is
+checked again when it is next due: 15 minutes later for a feed, on the next hour
+for Instagram. A failed write to the database is the exception. The queue
+[retries](architecture.md#the-ingest-flow) the whole message at once. The
 constants that set the periods are in `schedule.ts`, with the rules they must
 follow.
 
