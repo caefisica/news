@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Article } from "~/types/news";
+import type { Article } from "#shared/types/news";
 import { isoDate, shortDate } from "~/utils/dates";
 import { dotClass } from "~/utils/sources";
 

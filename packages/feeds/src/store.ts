@@ -33,7 +33,16 @@ export async function insertArticles(
   );
   const results = await db.batch(
     articles.map((a) =>
-      insert.bind(sourceId, a.guid, a.title, a.link, a.description, a.author, a.image, a.published_at),
+      insert.bind(
+        sourceId,
+        a.guid,
+        a.title,
+        a.link,
+        a.description,
+        a.author,
+        a.image,
+        a.published_at,
+      ),
     ),
   );
   return results.reduce((total, result) => total + result.meta.changes, 0);

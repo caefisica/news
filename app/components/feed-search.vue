@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Source } from "~/types/news";
+import type { Source } from "#shared/types/news";
 import { ignoreShortcut } from "~/utils/keys";
 
 const props = defineProps<{ sources: Source[] }>();
