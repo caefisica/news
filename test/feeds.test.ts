@@ -177,7 +177,17 @@ const stylesheet = `<?xml version="1.0" encoding="UTF-8"?>
   </channel>
 </rss>`;
 
+const rdf = `<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <item>
+    <title>Electrolyte Flow Gives Particles a Lift</title>
+    <link>http://link.aps.org/doi/10.1103/Physics.19.s154</link>
+    <dc:date>2026-12-10T10:00:00+00:00</dc:date>
+  </item>
+</rdf:RDF>`;
+
 const routes: Record<string, string> = {
+  "/rdf": rdf,
   "/stylesheet": stylesheet,
   "/wordpress": wordpress,
   "/gobpe": gobpe,
@@ -398,6 +408,27 @@ describe("WordPress feed", () => {
       image: null,
       published_at: Date.parse("2026-10-01T13:05:59Z") / 1000,
     });
+  });
+});
+
+describe("sources with their own summary boilerplate", () => {
+  it.each([
+    [
+      "aps",
+      'Author(s): Ana Ruiz<br/><p>A force on particles.</p><img src="x"><br/>[Physics 19, s154] Published Thu Dec 10, 2026',
+    ],
+    [
+      "wordpress",
+      '<p>A force on particles.</p>\n<p>The post <a href="x">T</a> appeared first on <a href="y">Physics World</a>.</p>\n',
+    ],
+  ])("%s keeps only the summary", (parser, description) => {
+    expect(parseItem({ description }, parser).description).toBe("A force on particles.");
+  });
+
+  it("dates an RDF item that has only dc:date", async () => {
+    const [item] = (await fetchFeed(`${base}/rdf`)).map((raw) => parseItem(raw, "aps"));
+
+    expect(item?.published_at).toBe(Date.parse("2026-12-10T10:00:00Z") / 1000);
   });
 });
 

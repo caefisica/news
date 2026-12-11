@@ -83,7 +83,8 @@ function itemFromNode(item: unknown): RawItem | undefined {
       link,
       guid,
       pubDate: textValue(fieldValue(item, "pubDate")),
-      published: textValue(fieldValue(item, "published")),
+      // RSS 1.0 (RDF) feeds date their items only with dc:date.
+      published: textValue(fieldValue(item, "published")) ?? textValue(fieldValue(item, "dc:date")),
       updated: textValue(fieldValue(item, "updated")),
       author: textValue(fieldValue(item, "author")) ?? textValue(fieldValue(item, "dc:creator")),
       description:

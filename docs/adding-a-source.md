@@ -11,6 +11,8 @@ the parser already exists. Before you start, read the
 | Standard RSS or Atom feed | `feed`      | `identity` (or `NULL`) |
 | Blogger blog              | `feed`      | `blogspot`             |
 | `gob.pe` RSS search       | `feed`      | `gobpe`                |
+| WordPress feed            | `feed`      | `wordpress`            |
+| APS Physics               | `feed`      | `aps`                  |
 | Public Instagram account  | `instagram` | `instagram`            |
 
 [Sources](sources.md#parsers) describes each parser. If the feed needs another

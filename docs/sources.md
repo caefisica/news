@@ -65,14 +65,16 @@ A null or unknown key uses `identity`.
 | `blogspot`  | Blogger feeds. It strips the "Posted by" and "No comments" footers and keeps only the author's name. |
 | `gobpe`     | `gob.pe` feeds. It skips collection pages and links to the article.                                  |
 | `instagram` | Instagram posts. It builds the title from the first non-empty caption line.                          |
+| `aps`       | APS Physics. It strips the author line and the "Published" footer from the summary.                  |
+| `wordpress` | WordPress feeds. It strips the "appeared first on" footer from the summary.                          |
 
 Every parser returns a normalized article (`guid`, `title`, `link`,
 `description`, `author`, `image`, `published_at`).
 
 - `identity` strips HTML tags from the summary. A summary longer than 300
   characters is cut there and ends with `…`. The date comes from `pubDate`,
-  `published` or `updated`, in Unix seconds. When the item has none, the date is
-  `NULL`. It sets no image.
+  `published` (or `dc:date`) or `updated`, in Unix seconds. When the item has
+  none, the date is `NULL`. It sets no image.
 - `gobpe` drops the items without a `pubDate`, because they are collection
   pages. It gives them an empty `guid`, so they are not stored. It uses the
   `guid` as the link when that is a URL, because the feed's `<link>` points to
