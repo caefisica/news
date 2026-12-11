@@ -60,6 +60,7 @@ jobs:
               - cloudflare.config.ts
               - wrangler.config.ts
               - app/**
+              - public/**
               - server/**
               - shared/**
               - packages/feeds/**

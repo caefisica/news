@@ -19,7 +19,7 @@ const { title, setQuery } = useFeedFilters(sources);
       tone="danger"
       icon="solar:cloud-cross-linear"
       title="No se pudo cargar la lista de fuentes"
-      text="Revisa tu conexión e inténtalo de nuevo."
+      :text="loadErrorText(error)"
     >
       <button type="button" class="btn btn-primary" @click="refresh()">Reintentar</button>
     </StatePanel>
