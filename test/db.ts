@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import type { SQLInputValue } from "node:sqlite";
 
-const dir = new URL("../server/db/migrations/", import.meta.url);
+const dir = new URL("../db/migrations/", import.meta.url);
 
 export const files = readdirSync(dir).toSorted();
 

@@ -5,8 +5,8 @@ import { ingestSource, listEnabledSources } from "@news-reader/feeds";
 import { getPlatformProxy } from "wrangler";
 
 import config from "../cloudflare.config";
-import cloudflare from "../server/cloudflare.json" with { type: "json" };
-import database from "../server/db/database.json" with { type: "json" };
+import cloudflare from "../cloudflare.json" with { type: "json" };
+import database from "../db/database.json" with { type: "json" };
 
 // getPlatformProxy reads Wrangler config files, so provide the bindings through a temporary config.
 const configPath = join(tmpdir(), "news-ingest.wrangler.json");

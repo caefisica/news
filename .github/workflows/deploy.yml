@@ -49,8 +49,8 @@ jobs:
           filters: |
             shared: &shared
               - bun.lock
-              - server/cloudflare.json
-              - server/db/database.json
+              - cloudflare.json
+              - db/database.json
               - mise.toml
               - package.json
             news:
@@ -60,16 +60,16 @@ jobs:
               - cloudflare.config.ts
               - wrangler.config.ts
               - app/**
-              - server/*
-              - server/!(db)/**
+              - server/**
+              - shared/**
               - packages/feeds/**
             news-ingest:
               - *shared
               - workers/ingest/**
               - packages/feeds/**
             migrations:
-              - server/db/migrations/**
-              - server/db/database.json
+              - db/migrations/**
+              - db/database.json
               - scripts/migrate.ts
       - id: select
         env:
