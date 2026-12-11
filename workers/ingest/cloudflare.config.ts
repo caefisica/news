@@ -3,10 +3,12 @@ import { bindings, defineConfig, triggers } from "cf/config";
 import cloudflare from "../../server/cloudflare.json" with { type: "json" };
 import database from "../../server/db/database.json" with { type: "json" };
 
+const queue = "news-ingest";
+
 export default defineConfig({
   accountId: cloudflare.accountId,
   worker: {
-    name: "news-reader-coordinator",
+    name: "news-ingest",
     compatibilityDate: "2026-10-12",
     entrypoint: "src/index.ts",
     observability: {
@@ -17,11 +19,16 @@ export default defineConfig({
       triggers.scheduled({
         schedule: "*/15 * * * *",
       }),
+      triggers.queue({
+        maxBatchSize: 1,
+        maxRetries: 3,
+        name: queue,
+      }),
     ],
     env: {
       DB: bindings.d1(database),
       FEED_QUEUE: bindings.queue({
-        name: "feed-ingestion",
+        name: queue,
       }),
     },
   },

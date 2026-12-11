@@ -1,7 +1,7 @@
 # Database
 
 The project uses one Cloudflare D1 database. Its name and id are in
-[`server/db/database.json`](../server/db/database.json). The three
+[`server/db/database.json`](../server/db/database.json). The two
 `cloudflare.config.ts` files read the D1 details from there. The shared
 Cloudflare account ID is in
 [`server/cloudflare.json`](../server/cloudflare.json).

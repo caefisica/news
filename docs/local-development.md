@@ -36,7 +36,7 @@ run. It prints one line per source.
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `bun install --frozen-lockfile` | Installs the dependencies from `bun.lock` without resolving.                                                                       |
 | `bun run dev`                   | Builds and serves the app locally.                                                                                                 |
-| `bun run build`                 | Builds the app and both workers, so a build the deploy cannot read fails here.                                                     |
+| `bun run build`                 | Builds both workers, so a build the deploy cannot read fails here.                                                                 |
 | `bun run types`                 | Generates the runtime and binding types in `.cloudflare/types` for the app and workers, and the Nuxt types.                        |
 | `bun run typecheck`             | Regenerates the types and checks the app, `packages/feeds`, the workers, `test` and `scripts`.                                     |
 | `bun run test`                  | Regenerates the types and runs the tests with Vitest.                                                                              |
@@ -47,8 +47,7 @@ run. It prints one line per source.
 | `bun run db:migrate:local`      | Applies the pending migrations to the local database.                                                                              |
 | `bun run db:migrate`            | Applies the pending migrations to the remote database.                                                                             |
 | `bun run deploy:news`           | Builds and deploys the `news` worker.                                                                                              |
-| `bun run deploy:coordinator`    | Deploys the coordinator worker.                                                                                                    |
-| `bun run deploy:consumer`       | Deploys the consumer worker.                                                                                                       |
+| `bun run deploy:ingest`         | Deploys the `news-ingest` worker.                                                                                                  |
 
 `db:migrate` and the `deploy` scripts need Cloudflare credentials. In the normal
 flow, [deployment](deployment.md) runs them, not a person.

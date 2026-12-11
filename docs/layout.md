@@ -9,8 +9,7 @@ server/api/             API routes
 server/cloudflare.json  shared Cloudflare account configuration
 server/db/              migrations and the D1 database name and id
 packages/feeds/         shared ingest logic (@news-reader/feeds)
-workers/coordinator/    cron that queues the sources that are due
-workers/consumer/       queue that fetches and stores each source
+workers/ingest/         cron and queue worker that ingests the sources
 scripts/                migration and ingest from the terminal
 test/                   Vitest tests
 docs/                   this documentation
@@ -52,9 +51,8 @@ The app uses it so the `/sources` page can show the cadence.
 ## Configuration
 
 Each worker has its own `cloudflare.config.ts`: the root one for `news`, and one
-in [`workers/coordinator`](../workers/coordinator) and
-[`workers/consumer`](../workers/consumer). The coordinator configures the cron.
-The consumer configures the queue settings. These files configure the project:
+in [`workers/ingest`](../workers/ingest), which configures the cron and the
+queue. These files configure the project:
 
 | File                                              | Purpose                                               |
 | ------------------------------------------------- | ----------------------------------------------------- |

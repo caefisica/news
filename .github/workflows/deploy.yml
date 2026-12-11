@@ -63,13 +63,9 @@ jobs:
               - server/*
               - server/!(db)/**
               - packages/feeds/**
-            news-reader-coordinator:
+            news-ingest:
               - *shared
-              - workers/coordinator/**
-              - packages/feeds/**
-            news-reader-consumer:
-              - *shared
-              - workers/consumer/**
+              - workers/ingest/**
               - packages/feeds/**
             migrations:
               - server/db/migrations/**
@@ -79,12 +75,11 @@ jobs:
         env:
           CHANGED: ${{ steps.filter.outputs.changes }}
         run: |
-          all='["news","news-reader-coordinator","news-reader-consumer","migrations"]'
+          all='["news","news-ingest","migrations"]'
           changed=${CHANGED:-$all}
           workers='[
             {"worker": "news", "task": "deploy:news"},
-            {"worker": "news-reader-coordinator", "task": "deploy:coordinator"},
-            {"worker": "news-reader-consumer", "task": "deploy:consumer"}
+            {"worker": "news-ingest", "task": "deploy:ingest"}
           ]'
           echo "workers=$(jq -c --argjson changed "$changed" \
             "map(select(.worker as \$w | \$changed | index(\$w)))" <<< "$workers")" >> "$GITHUB_OUTPUT"

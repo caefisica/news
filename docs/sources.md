@@ -92,7 +92,7 @@ Every parser returns a normalized article (`guid`, `title`, `link`,
 
 ## Polling cadence
 
-The coordinator runs every 15 minutes (see [architecture](architecture.md)).
+The ingest worker runs every 15 minutes (see [architecture](architecture.md)).
 [`schedule.ts`](../packages/feeds/src/schedule.ts) decides which sources are due
 on each run:
 

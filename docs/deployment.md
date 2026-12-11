@@ -11,8 +11,7 @@ flowchart LR
     X[changes<br/>which files changed] --> B
     A[check<br/>lint, typecheck, tests, build] --> B[migrate<br/>remote D1]
     B --> C[deploy news]
-    B --> D[deploy coordinator]
-    B --> E[deploy consumer]
+    B --> D[deploy news-ingest]
 ```
 
 | Job       | What it does                                                         |
@@ -34,12 +33,11 @@ worker is deployed when any of them changed:
 - `news` (root): `app`, `server` except `server/db`, `packages/feeds`,
   `package.json`, `tsconfig.json`, `nuxt.config.ts`, `cloudflare.config.ts` and
   `wrangler.config.ts`.
-- `news-reader-coordinator`: `workers/coordinator` and `packages/feeds`.
-- `news-reader-consumer`: `workers/consumer` and `packages/feeds`.
+- `news-ingest`: `workers/ingest` and `packages/feeds`.
 
 `bun.lock`, `server/cloudflare.json`, `server/db/database.json`,
-[`mise.toml`](../mise.toml) and [`package.json`](../package.json) rebuild all
-three. `migrate` runs when `server/db/migrations`, `server/db/database.json` or
+[`mise.toml`](../mise.toml) and [`package.json`](../package.json) rebuild both.
+`migrate` runs when `server/db/migrations`, `server/db/database.json` or
 `scripts/migrate.ts` change. A push that changes none of these (documentation,
 tests) runs `check` and nothing else.
 
@@ -48,13 +46,13 @@ workflow on `master`, not with the commit before the push. A run that fails or
 that a newer push replaces in the queue is not successful, so the next run
 deploys its changes too. When no successful run exists, everything deploys.
 
-To deploy all three workers and apply the migrations without a change, run the
+To deploy both workers and apply the migrations without a change, run the
 workflow by hand from the Actions tab (`workflow_dispatch`). The `migrate` and
 `deploy` jobs run only on `master`, so a manual run on another branch does
 nothing but `check`.
 
 `bun run deploy:news` builds Nuxt and runs `cf deploy --prebuilt`.
-`deploy:coordinator` and `deploy:consumer` run `cf deploy` in their folders.
+`deploy:ingest` runs `cf deploy` in `workers/ingest`.
 
 The `check` job runs [`ci.yml`](../.github/workflows/ci.yml). The `migrate` and
 `deploy` jobs install the tools pinned in [`mise.toml`](../mise.toml) with
@@ -69,14 +67,14 @@ Complete these steps before the first deployment.
 1. Open the Cloudflare dashboard and go to **Workers & Pages**. In **Account
    Details**, copy the **Account ID**.
 2. Put that value in the `accountId` field of
-   [`server/cloudflare.json`](../server/cloudflare.json). The three
+   [`server/cloudflare.json`](../server/cloudflare.json). The two
    `cloudflare.config.ts` files import this file, so do not add an account ID to
    the workflow or to a shell environment.
 3. In the dashboard, open **D1 SQL Database**, select **Create database**, and
    name it `news-reader`.
 4. Copy the new database's ID into the `id` field of
    [`server/db/database.json`](../server/db/database.json).
-5. Open **Queues**, select **Create queue**, and name it `feed-ingestion`.
+5. Open **Queues**, select **Create queue**, and name it `news-ingest`.
 
 ## API token
 
@@ -93,7 +91,7 @@ Store the token as the GitHub repository secret `CLOUDFLARE_API_TOKEN` in
 **Settings > Secrets and variables > Actions**. This repository does not use a
 `CLOUDFLARE_ACCOUNT_ID` secret or workflow variable. The `cf` CLI reads
 `accountId` from the root config for migrations and from the shared Cloudflare
-configuration in all three Worker configs.
+configuration in both Worker configs.
 
 ## Secrets
 

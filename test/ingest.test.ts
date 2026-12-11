@@ -6,7 +6,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { Source } from "../packages/feeds/src/index";
-import consumer from "../workers/consumer/src/index";
+import ingest from "../workers/ingest/src/index";
 import { d1, migrate } from "./db";
 
 const feed = (title: string) => `<?xml version="1.0"?>
@@ -54,18 +54,12 @@ function addSource(db: DatabaseSync, name: string, path: string) {
 
 async function deliver(db: DatabaseSync, sources: Source[]) {
   const calls: string[] = [];
-  const message = {
-    body: { sources },
-    attempts: 1,
-    ack: () => calls.push("ack"),
-    retry: () => calls.push("retry"),
-  };
-  await consumer.queue(
-    { messages: [message] } as unknown as MessageBatch<{ sources: Source[] }>,
-    {
-      DB: d1(db),
-    } as Env,
-  );
+  const messages = sources.map((source) => ({
+    body: source,
+    ack: () => calls.push(`ack ${source.name}`),
+    retry: () => calls.push(`retry ${source.name}`),
+  }));
+  await ingest.queue({ messages } as unknown as MessageBatch<Source>, { DB: d1(db) });
   return calls;
 }
 
@@ -75,11 +69,11 @@ const stored = (db: DatabaseSync, name: string) =>
     .all(name);
 
 describe("queue handler", () => {
-  it("stores the articles of every source and acks the message", async () => {
+  it("stores the articles of each source and acks its message", async () => {
     const db = migrate();
     const sources = [addSource(db, "A", "/a"), addSource(db, "B", "/b")];
 
-    expect(await deliver(db, sources)).toEqual(["ack"]);
+    expect(await deliver(db, sources)).toEqual(["ack A", "ack B"]);
 
     expect(stored(db, "A")).toEqual([{ title: "a" }]);
     expect(stored(db, "B")).toEqual([{ title: "b" }]);
@@ -90,7 +84,7 @@ describe("queue handler", () => {
     const db = migrate();
     const sources = [addSource(db, "Roto", "/missing"), addSource(db, "B", "/b")];
 
-    expect(await deliver(db, sources)).toEqual(["ack"]);
+    expect(await deliver(db, sources)).toEqual(["ack Roto", "ack B"]);
 
     expect(stored(db, "B")).toEqual([{ title: "b" }]);
     expect(db.prepare("SELECT last_error FROM sources WHERE name = 'Roto'").get()).toEqual({
@@ -98,7 +92,7 @@ describe("queue handler", () => {
     });
   });
 
-  it("retries the message when a source cannot be saved, without blocking the others", async () => {
+  it("retries only the source that cannot be saved", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const db = migrate();
     const sources = [addSource(db, "A", "/a"), addSource(db, "B", "/b")];
@@ -107,11 +101,30 @@ describe("queue handler", () => {
        BEGIN SELECT RAISE(ABORT, 'full'); END`,
     );
 
-    expect(await deliver(db, sources)).toEqual(["retry"]);
+    expect(await deliver(db, sources)).toEqual(["retry A", "ack B"]);
 
     expect(stored(db, "B")).toEqual([{ title: "b" }]);
     expect(db.prepare("SELECT last_error FROM sources WHERE name = 'A'").get()).toEqual({
       last_error: "No se pudo revisar la fuente por un error inesperado.",
     });
+  });
+});
+
+describe("scheduled handler", () => {
+  it("queues one message for each due source", async () => {
+    const db = migrate();
+    db.exec("DELETE FROM sources");
+    const sources = [addSource(db, "A", "/a"), addSource(db, "B", "/b")];
+    const sent: unknown[] = [];
+    const env = {
+      DB: d1(db),
+      FEED_QUEUE: {
+        sendBatch: (messages: unknown[]) => Promise.resolve(void sent.push(...messages)),
+      } as unknown as Queue<Source>,
+    };
+
+    await ingest.scheduled({ scheduledTime: 0 } as ScheduledController, env);
+
+    expect(sent).toEqual(sources.map((source) => ({ body: source })));
   });
 });

@@ -1,5 +1,5 @@
 {
-  "name": "@news-reader/coordinator",
+  "name": "@news-reader/ingest",
   "version": "0.0.1",
   "private": true,
   "type": "module",
