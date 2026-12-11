@@ -1,6 +1,6 @@
 import type { LocationQuery } from "vue-router";
 
-import type { Source } from "#shared/types/news";
+import type { Article, Source } from "#shared/types/news";
 
 export const CATEGORIES = [
   { id: "becas", label: "Becas", icon: "solar:diploma-linear" },
@@ -12,6 +12,18 @@ export const CATEGORIES = [
 export function categoryLabel(id: string | null): string | null {
   if (!id) return null;
   return CATEGORIES.find((category) => category.id === id)?.label ?? id;
+}
+
+const LABEL_TAGS: Record<string, string> = { call: "Convocatoria", policy: "Normativa" };
+
+// The tag an article shows: what the item is when the classifier says it is a
+// call or a policy, otherwise its source's category. Accent marks what a reader
+// can apply to.
+export function articleTag(article: Article): { text: string; accent: boolean } | null {
+  const label = article.label ? LABEL_TAGS[article.label] : undefined;
+  if (label) return { text: label, accent: article.label === "call" };
+  const category = categoryLabel(article.category);
+  return category ? { text: category, accent: article.category === "becas" } : null;
 }
 
 function list(value: unknown): string[] {
