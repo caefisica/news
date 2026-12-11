@@ -1,0 +1,24 @@
+name: check sources
+
+on:
+  schedule:
+    # 08:00 in Lima.
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  stale:
+    name: sources fetched in the last day
+    runs-on: ubuntu-latest
+    steps:
+      # GitHub emails a failed scheduled run. This watches the public API, so it
+      # also fails when ingestion or the app is down.
+      - run: |
+          curl -fsS --retry 3 https://news.caefisica.workers.dev/api/sources -o sources.json
+          jq -r '.sources[]
+            | select((.last_fetched_at // 0) < now - 86400)
+            | "::error::\(.name): \(.last_error // "no successful fetch in a day")"' sources.json | tee stale.txt
+          jq -e '.sources | length > 0' sources.json > /dev/null
+          test ! -s stale.txt

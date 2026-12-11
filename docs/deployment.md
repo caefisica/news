@@ -113,6 +113,9 @@ workflow, run `bun run db:migrate` from the repository root with
 
 ## Other automation
 
+- [`check-sources.yml`](../.github/workflows/check-sources.yml) reads the public
+  `/api/sources` daily and fails when a source has had no successful fetch in 24
+  hours. GitHub emails the failure. A fork must change the URL in it.
 - [`analisis_codeql.yml`](../.github/workflows/analisis_codeql.yml) runs
   GitHub's code analysis on every pull request, on every push to `master`, on
   Fridays at 11:00 UTC and on demand.
