@@ -38,14 +38,14 @@
     "@nuxtjs/color-mode": "4.1.0",
     "@types/bun": "1.4.5",
     "@types/node": "26.6.11",
-    "cf": "1.0.0-beta.30",
+    "cf": "1.0.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2",
     "vitest": "5.1.2",
     "vue-tsc": "3.3.14",
-    "wrangler": "4.161.0"
+    "wrangler": "4.171.0"
   },
   "engines": {
     "node": ">=24.0.0"
