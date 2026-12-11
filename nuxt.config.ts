@@ -23,6 +23,18 @@ export default defineNuxtConfig({
     classSuffix: "",
   },
 
+  // On Cloudflare the icon server bundle resolves to remote, so bundle the icons
+  // the source names into the client instead of fetching them at runtime. The
+  // default scan skips .ts files, where the category icons are named.
+  icon: {
+    clientBundle: {
+      scan: {
+        globInclude: ["app/**/*.{vue,ts}"],
+        globExclude: ["node_modules", ".*"],
+      },
+    },
+  },
+
   fonts: {
     families: [{ name: "Inter", weights: [400, 500] }],
   },
@@ -37,6 +49,11 @@ export default defineNuxtConfig({
           name: "description",
           content: "Noticias curadas de física y ciencia para la comunidad científica peruana.",
         },
+      ],
+      link: [
+        { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       ],
     },
   },
