@@ -66,7 +66,7 @@ async function deliver(db: DatabaseSync, sources: Added[]) {
     AI: {
       run: () =>
         Promise.resolve({
-          answers: { label: { probabilities: { skip: 0, call: 0, policy: 0, news: 1 } } },
+          answers: { label: { probabilities: { skip: 0, call: 0, event: 0, policy: 0, news: 1 } } },
         }),
     },
   });

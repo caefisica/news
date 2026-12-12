@@ -14,10 +14,14 @@ export function categoryLabel(id: string | null): string | null {
   return CATEGORIES.find((category) => category.id === id)?.label ?? id;
 }
 
-const LABEL_TAGS: Record<string, string> = { call: "Convocatoria", policy: "Normativa" };
+const LABEL_TAGS: Record<string, string> = {
+  call: "Convocatoria",
+  event: "Evento",
+  policy: "Normativa",
+};
 
 // The tag an article shows: what the item is when the classifier says it is a
-// call or a policy, otherwise its source's category. Accent marks what a reader
+// call, an event or a policy, otherwise its source's category. Accent marks what a reader
 // can apply to.
 export function articleTag(article: Article): { text: string; accent: boolean } | null {
   const label = article.label ? LABEL_TAGS[article.label] : undefined;
