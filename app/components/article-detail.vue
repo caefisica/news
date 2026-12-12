@@ -7,7 +7,7 @@ const props = defineProps<{ article: Article | null }>();
 
 const { isSaved, toggle } = useSavedArticles();
 const saved = computed(() => (props.article ? isSaved(props.article.id) : false));
-const category = computed(() => categoryLabel(props.article?.category ?? null));
+const tag = computed(() => (props.article ? articleTag(props.article) : null));
 const date = computed(() => longDate(props.article?.published_at ?? null));
 const iso = computed(() => isoDate(props.article?.published_at ?? null) ?? undefined);
 
@@ -28,9 +28,7 @@ watch(
         <span class="dot" :class="dotClass(article.source_id)" />
         {{ article.source_name }}
       </span>
-      <span v-if="category" class="tag" :class="{ 'tag-accent': article.category === 'becas' }">
-        {{ category }}
-      </span>
+      <span v-if="tag" class="tag" :class="{ 'tag-accent': tag.accent }">{{ tag.text }}</span>
     </div>
 
     <h2 id="detalle-titulo" class="detail-title" :lang="article.language">{{ article.title }}</h2>

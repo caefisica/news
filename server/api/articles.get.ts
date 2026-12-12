@@ -29,7 +29,7 @@ export default defineEventHandler(async (event): Promise<ArticlePage> => {
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const { results } = await DB.prepare(`
-      SELECT id, title, link, description, author, image, published_at,
+      SELECT id, title, link, description, author, image, published_at, label,
         source_id, source_name, category, language
       FROM visible_articles
       ${where}

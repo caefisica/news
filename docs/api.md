@@ -39,6 +39,7 @@ curl 'http://localhost:8787/api/articles?source_id=8&page=1'
       "author": "Anais Schaeffer",
       "image": null,
       "published_at": 1790859959,
+      "label": "news",
       "source_id": 8,
       "source_name": "CERN",
       "category": "ciencia",

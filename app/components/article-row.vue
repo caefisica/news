@@ -15,7 +15,7 @@ const emit = defineEmits<{ select: [] }>();
 
 const { isSaved, toggle } = useSavedArticles();
 const saved = computed(() => isSaved(props.article.id));
-const category = computed(() => categoryLabel(props.article.category));
+const tag = computed(() => articleTag(props.article));
 const date = computed(() => shortDate(props.article.published_at, props.now));
 const iso = computed(() => isoDate(props.article.published_at) ?? undefined);
 const tabindex = computed(() => (props.tabbable ? 0 : -1));
@@ -45,9 +45,7 @@ const mainAttrs = computed(() =>
         <span v-if="!wide" class="sr-only">(se abre en una pestaña nueva)</span>
       </span>
       <span class="row-meta">
-        <span v-if="category" class="tag" :class="{ 'tag-accent': article.category === 'becas' }">
-          {{ category }}
-        </span>
+        <span v-if="tag" class="tag" :class="{ 'tag-accent': tag.accent }">{{ tag.text }}</span>
         <time v-if="date" class="row-date" :datetime="iso">{{ date }}</time>
         <span v-if="wide && saved" class="row-saved">
           <Icon name="solar:bookmark-bold" size="16" />
