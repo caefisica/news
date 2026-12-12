@@ -7,10 +7,11 @@ import { d1, migrate } from "./db";
 
 // Answers with the probabilities named by the article's title, as Workers AI does.
 const answers: Record<string, object> = {
-  ceremonia: { skip: 0.5, call: 0.2, policy: 0.1, news: 0.2 },
-  beca: { skip: 0.49, call: 0.4, policy: 0.05, news: 0.06 },
-  ley: { skip: 0.1, call: 0.1, policy: 0.7, news: 0.1 },
-  hallazgo: { skip: 0.1, call: 0.1, policy: 0.1, news: 0.7 },
+  ceremonia: { skip: 0.5, call: 0.2, event: 0, policy: 0.1, news: 0.2 },
+  beca: { skip: 0.49, call: 0.2, event: 0.2, policy: 0.05, news: 0.06 },
+  charla: { skip: 0.1, call: 0.2, event: 0.5, policy: 0.1, news: 0.1 },
+  ley: { skip: 0.1, call: 0.1, event: 0, policy: 0.7, news: 0.1 },
+  hallazgo: { skip: 0.1, call: 0.1, event: 0, policy: 0.1, news: 0.7 },
 };
 
 const model: DecisionModel = {
@@ -47,7 +48,7 @@ function setup() {
 }
 
 describe("classifyNew", () => {
-  it("hides from a skip probability of one half, and leaves a failed item unlabelled", async () => {
+  it("hides from a skip probability of one half, breaks a tie toward a call, and leaves a failed item unlabelled", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const { db, source, labels } = setup();
 
@@ -56,11 +57,12 @@ describe("classifyNew", () => {
     expect(labels()).toEqual({
       ceremonia: "skip",
       beca: "call",
+      charla: "event",
       ley: "policy",
       hallazgo: "news",
       caído: null,
     });
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("1 of 5 not classified"));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("1 of 6 not classified"));
     error.mockRestore();
   });
 });

@@ -21,7 +21,7 @@ export interface Article {
   published_at: number | null;
 }
 
-export type Label = "paper" | "call" | "policy" | "news" | "skip";
+export type Label = "paper" | "call" | "event" | "policy" | "news" | "skip";
 
 // The secrets a source can need, named as the ingest worker's bindings.
 export interface Secrets {

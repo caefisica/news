@@ -12,11 +12,13 @@ const SKIP_THRESHOLD = 0.5;
 const PER_RUN = 20;
 
 const CRITERIA = {
-  call: "An open opportunity a physics student or researcher in Peru can apply to or attend: scholarship, grant, research funding, school, fellowship, seminar.",
+  call: "An open call a university student or researcher can apply to now, with requirements or a deadline: a graduate or exchange scholarship, grant, research funding, fellowship or research contest.",
+  event:
+    "A talk, seminar, webinar, course, workshop, school or conference that a student or researcher can attend.",
   policy:
     "A law, regulation, budget, funding decision or agreement that affects how science or research is done.",
   news: "News about physics, mathematics, earth, space, nuclear or other natural science and technology: results, methods, instruments, discoveries, researchers' awards.",
-  skip: "Institutional publicity: ceremonies, anniversaries, greetings, condolences, sports, student life, campus works, admission or school-leaver scholarship exam coverage, personal success stories, or topics unrelated to science and research.",
+  skip: "Institutional publicity: ceremonies, anniversaries, greetings, condolences, sports, student life, campus works, coverage of past events, agreements between agencies to expand opportunities, school-leaver scholarships such as Beca 18 and their exams, lists and dates, personal success stories, or topics unrelated to science and research.",
 };
 
 type Choice = keyof typeof CRITERIA & Label;
@@ -40,7 +42,13 @@ function probabilitiesOf(response: unknown): Record<Choice, number> {
     }
     return probability;
   };
-  return { skip: read("skip"), call: read("call"), policy: read("policy"), news: read("news") };
+  return {
+    skip: read("skip"),
+    call: read("call"),
+    event: read("event"),
+    policy: read("policy"),
+    news: read("news"),
+  };
 }
 
 async function decide(ai: DecisionModel, source: Source, article: Unlabelled): Promise<Choice> {
@@ -61,14 +69,13 @@ async function decide(ai: DecisionModel, source: Source, article: Unlabelled): P
     },
   });
 
-  const { skip, call, policy, news } = probabilitiesOf(response);
+  const { skip, ...kept } = probabilitiesOf(response);
   if (skip >= SKIP_THRESHOLD) {
     return "skip";
   }
-  if (call >= policy && call >= news) {
-    return "call";
-  }
-  return policy > news ? "policy" : "news";
+  // Ties go to the earlier choice, so a call is never lost to an equal score.
+  const order = ["call", "event", "policy", "news"] as const;
+  return order.reduce((best, choice) => (kept[choice] > kept[best] ? choice : best));
 }
 
 // Labels the source's newest unlabelled articles. An article without a label
