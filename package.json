@@ -31,22 +31,22 @@
     "@news-reader/feeds": "workspace:*",
     "@nuxt/icon": "2.6.5",
     "nuxt": "4.7.1",
-    "vue-router": "5.6.1"
+    "vue-router": "5.7.6"
   },
   "devDependencies": {
     "@iconify-json/solar": "^1.2.18",
     "@nuxt/fonts": "1.2.2",
     "@nuxtjs/color-mode": "4.2.0",
-    "@types/bun": "1.4.5",
-    "@types/node": "26.6.11",
-    "cf": "1.0.0",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "@types/bun": "1.5.0",
+    "@types/node": "26.6.12",
+    "cf": "1.2.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2",
     "vitest": "5.1.2",
-    "vue-tsc": "3.4.1",
-    "wrangler": "4.172.0"
+    "vue-tsc": "3.4.3",
+    "wrangler": "4.176.0"
   },
   "engines": {
     "node": ">=24.0.0"
