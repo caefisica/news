@@ -39,6 +39,7 @@ const replies: Record<string, Reply> = {
   "gft.unmsm": { body: fixture("gft.unmsm") },
   sin_titulo: { body: JSON.stringify(noCaption) },
   sin_posts: { body: JSON.stringify(noPosts) },
+  solo_colabs: { body: fixture("gft.unmsm") },
   redirect: {
     status: 302,
     headers: { location: "https://www.instagram.com/accounts/login/" },
@@ -148,6 +149,16 @@ describe("ingesting an account", () => {
       "Dd7D7GuFWR-",
       "Dd44_P-DdfN",
     ]);
+  });
+});
+
+describe("an account whose recent posts are all collabs by others", () => {
+  it("counts as fetched and stores nothing", async () => {
+    const db = await ingest("solo_colabs");
+
+    expect(articles(db)).toEqual([]);
+    expect(state(db).last_error).toBeNull();
+    expect(state(db).last_fetched_at).toBeGreaterThan(BEFORE);
   });
 });
 
