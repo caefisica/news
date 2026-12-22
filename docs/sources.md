@@ -39,7 +39,8 @@ form values identify nobody.
 - **Account.** The source stores `https://www.instagram.com/<account>/`. The
   username comes from the URL and must match `[A-Za-z0-9._]{1,30}`.
 - **Own posts.** Only posts whose owner is the account are kept. Collaboration
-  posts that belong to other accounts are skipped.
+  posts that belong to other accounts are skipped. A check that finds only those
+  succeeds and stores nothing; an empty grid is an error.
 - **Link.** It is `/p/<code>/`, or `/reel/<code>/` for a reel.
 - **Date.** The grid has no date. The date is computed from the post's
   shortcode, which encodes the creation time

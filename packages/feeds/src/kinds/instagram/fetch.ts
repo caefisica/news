@@ -32,11 +32,12 @@ export async function fetchInstagram(url: string): Promise<Article[]> {
 
   const nodes = await profilePosts(origin, username);
 
-  // The grid also lists collab posts that another account published.
-  const own = nodes.filter((node) => node.user?.username?.toLowerCase() === username.toLowerCase());
-  if (own.length === 0) {
+  if (nodes.length === 0) {
     throw new SourceError(`La cuenta @${username} no devolvió publicaciones.`);
   }
+
+  // The grid also lists collab posts that another account published. They can fill it.
+  const own = nodes.filter((node) => node.user?.username?.toLowerCase() === username.toLowerCase());
 
   return own.map((node) => {
     if (!node.code || !node.display_uri) {
