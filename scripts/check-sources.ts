@@ -1,5 +1,7 @@
 // Fails when a source of the live app has had no successful fetch in a day.
-const SOURCES = "https://news.caefisica.workers.dev/api/sources";
+import { absoluteUrl } from "../shared/site";
+
+const SOURCES = absoluteUrl("/api/sources");
 const DAY = 86_400;
 
 interface Source {

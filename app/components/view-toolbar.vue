@@ -1,10 +1,13 @@
 <script setup lang="ts">
-defineProps<{ title: string }>();
+// A page with its heading in the body fills the title slot instead.
+defineProps<{ title?: string }>();
 </script>
 
 <template>
   <div class="toolbar">
-    <h1 class="toolbar-title">{{ title }}</h1>
+    <slot name="title">
+      <h1 class="toolbar-title">{{ title }}</h1>
+    </slot>
     <div v-if="$slots.default" class="toolbar-controls">
       <slot />
     </div>

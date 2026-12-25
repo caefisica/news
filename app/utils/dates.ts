@@ -45,6 +45,13 @@ const longDayFormat = new Intl.DateTimeFormat("es-PE", {
   year: "numeric",
 });
 
+const dayYearFormat = new Intl.DateTimeFormat("es-PE", {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
 export type DayGroup = "today" | "yesterday" | "week" | "month" | "none";
 
 export function isValidTimestamp(ts: unknown): ts is number {
@@ -160,6 +167,16 @@ export function deadlineText(ts: number | null | undefined, now: Date): string |
   if (!isValidTimestamp(ts)) return null;
   const date = new Date(ts * 1000);
   return `${date < now ? "Cerró" : "Cierra"} el ${longDayFormat.format(date)}`;
+}
+
+// "15 de enero de 2027"
+export function dayText(date: Date): string {
+  return dayYearFormat.format(date);
+}
+
+// "enero de 2027"
+export function monthText(date: Date): string {
+  return monthFormat.format(date);
 }
 
 export function longDate(ts: number | null): string | null {

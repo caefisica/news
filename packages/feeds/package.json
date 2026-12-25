@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./programs": "./src/kinds/programs/list.ts",
     "./schedule": "./src/schedule.ts"
   },
   "dependencies": {

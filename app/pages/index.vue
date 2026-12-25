@@ -1,11 +1,15 @@
 <script setup lang="ts">
-useSeoMeta({
-  title: "Becas y noticias de física",
-  description: "Becas, convocatorias y lecturas de física para estudiantes en Perú.",
-});
+import { SITE_NAME, absoluteUrl } from "#shared/site";
+import { feedPage } from "~/utils/feed-page";
 
+const route = useRoute();
 const { sources, error, refresh } = await useSources();
 const { title, setQuery } = useFeedFilters(sources);
+
+usePageMeta(() => feedPage(route.query, title.value));
+
+// Google takes the name it shows for the site from here.
+useStructuredData({ "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") });
 </script>
 
 <template>

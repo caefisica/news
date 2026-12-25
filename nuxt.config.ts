@@ -1,3 +1,5 @@
+import { SITE_NAME } from "./shared/site";
+
 export default defineNuxtConfig({
   compatibilityDate: "2026-10-12",
 
@@ -42,14 +44,11 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "es" },
-      title: "RSS para Físicos",
+      // Each page gives its title and description to usePageMeta.
+      titleTemplate: `%s · ${SITE_NAME}`,
       meta: [
         { charset: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        {
-          name: "description",
-          content: "Noticias curadas de física y ciencia para la comunidad científica peruana.",
-        },
       ],
       link: [
         { rel: "icon", href: "/favicon.ico", sizes: "32x32" },

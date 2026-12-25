@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { groupByDay } from "~/utils/dates";
 
-useSeoMeta({
+usePageMeta({
   title: "Guardados",
   description: "Los artículos que guardaste en este navegador.",
+  path: null,
 });
 
 const { saved, ready } = useSavedArticles();

@@ -7,9 +7,13 @@ reads the [API](api.md) and has no write route.
 | ---------------- | -------------------------------------------------------------------------- |
 | `/`              | The articles, with category, source and text filters.                      |
 | `/convocatorias` | What is open to applications, by closing date.                             |
+| `/programas`     | The [yearly programmes](sources.md#yearly-programmes), open or not.        |
+| `/programas/:id` | One programme: its dates, who can apply and its official page.             |
 | `/guardados`     | The articles saved in this browser.                                        |
 | `/sources`       | Each source's last check and failure. See [failures](sources.md#failures). |
 | `/about`         | What the site is, how it works and how to suggest a source.                |
+
+Any other address shows [`error.vue`](../app/error.vue) with a 404.
 
 ## Articles and filters
 
@@ -43,6 +47,29 @@ On the other pages, articles are grouped under day headings (`Hoy`, `Ayer`,
 `America/Lima` time zone, and the week starts on Monday
 ([`dates.ts`](../app/utils/dates.ts)). An article with no valid date goes under
 `Sin fecha`.
+
+## Search engines and link previews
+
+Each page gives its title, description and address to
+[`usePageMeta`](../app/composables/use-page-meta.ts). It writes the canonical
+link and the tags that social networks read for a preview. The site's address is
+only in [`shared/site.ts`](../shared/site.ts).
+
+Search engines get the pages with text of their own and one view for each
+category ([`feed-page.ts`](../app/utils/feed-page.ts)). These views ask to stay
+out (`noindex`):
+
+- A source's view, because it only repeats what that source publishes.
+- Searches and combined filters, because they have no end.
+- `/guardados`, because it is empty without a reader's browser.
+
+[`/sitemap.xml`](../server/routes/sitemap.xml.get.ts) lists the fixed pages and
+each programme.
+
+[`scripts/social-images.ts`](../scripts/social-images.ts) draws the preview
+images into `public/og` before each build. Git ignores that folder; for a local
+preview, run `bun run social-images`. A programme's image has its closing date
+in the file name, because social networks keep an image by its address.
 
 ## Keyboard shortcuts
 
