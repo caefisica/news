@@ -12,7 +12,7 @@ cloudflare.json         shared Cloudflare account configuration
 db/                     migrations and the D1 database name and id
 packages/feeds/         shared ingest logic (@news-reader/feeds)
 workers/ingest/         cron and queue worker that ingests the sources
-scripts/                migration and ingest from the terminal
+scripts/                migration, ingest and the scheduled checks
 test/                   Vitest tests
 docs/                   this documentation
 .github/                workflows, actions, issue template and CONTRIBUTING
@@ -44,6 +44,7 @@ docs/                   this documentation
 | `kinds/indico.ts`   | Reads the events of ICTP and UNI.                                 |
 | `kinds/saifr.ts`    | Reads the events of ICTP-SAIFR that accept applications.          |
 | `kinds/sbf.ts`      | Reads the calls of the SBF.                                       |
+| `kinds/programs/`   | Gives the yearly programmes that accept applications.             |
 | `kinds/json.ts`     | Downloads JSON for the kinds that read an API.                    |
 | `deadline.ts`       | Finds the last day to apply in Portuguese, Spanish or English.    |
 | `store.ts`          | Every SQL statement of the ingest.                                |
