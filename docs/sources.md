@@ -4,7 +4,7 @@ A source is one row of the `sources` table (see [database](database.md)). Two
 columns decide how it is processed:
 
 - `kind` says how the articles are fetched and read: `feed`, `instagram`,
-  `openalex`, `inspire`, `indico` or `sbf`.
+  `openalex`, `inspire`, `indico`, `saifr` or `sbf`.
 - `parser` says how each item of a feed is read. Other kinds leave it `NULL`.
 
 The kinds registry is in
@@ -77,15 +77,16 @@ is refused.
 
 ## Calls
 
-Three kinds read calls that a physics student can apply to, each from a public
+Four kinds read calls that a physics student can apply to, each from a public
 JSON API. Their articles carry a `deadline`: the end of its last day in Lima.
 Each check stores a deadline that the source has moved.
 
-| `kind`    | Reads                                                               | Label   |
-| --------- | ------------------------------------------------------------------- | ------- |
-| `inspire` | PhD positions from [INSPIRE](https://inspirehep.net/jobs).          | `call`  |
-| `indico`  | Schools and workshops from [ICTP](https://indico.ictp.it).          | `event` |
-| `sbf`     | Admissions and schools that the Brazilian society of physics posts. | `call`  |
+| `kind`    | Reads                                                                                                    | Label   |
+| --------- | -------------------------------------------------------------------------------------------------------- | ------- |
+| `inspire` | PhD positions from [INSPIRE](https://inspirehep.net/jobs).                                               | `call`  |
+| `indico`  | Schools and events from [ICTP](https://indico.ictp.it) and [UNI](https://indico.uni.edu.pe).             | `event` |
+| `saifr`   | Schools and workshops from [ICTP-SAIFR](https://www.ictp-saifr.org), the institute of ICTP in São Paulo. | `event` |
+| `sbf`     | Admissions and schools that the Brazilian society of physics posts.                                      | `call`  |
 
 - **INSPIRE** ([`kinds/inspire.ts`](../packages/feeds/src/kinds/inspire.ts)).
   Closed positions, thesis prizes and CSC studentships, which are only for
@@ -93,6 +94,12 @@ Each check stores a deadline that the source has moved.
 - **ICTP** ([`kinds/indico.ts`](../packages/feeds/src/kinds/indico.ts)). An
   event without a deadline, or with one that has passed, is left out. The
   summary starts with the dates and the place.
+- **UNI** (the same kind). Its server has no deadlines, so every event of the
+  next year is kept without one. The source URL picks the categories of physics,
+  astronomy and mathematics.
+- **ICTP-SAIFR** ([`kinds/saifr.ts`](../packages/feeds/src/kinds/saifr.ts)).
+  Each event is a WordPress page. The dates and the deadline are read from the
+  start of its text. A page without an open deadline is left out.
 - **SBF** ([`kinds/sbf.ts`](../packages/feeds/src/kinds/sbf.ts)). Postdocs and
   jobs are left out. The deadline is read from the Portuguese text.
 
