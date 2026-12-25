@@ -1,7 +1,8 @@
 import { programStage } from "@news-reader/feeds/programs";
 import type { Program } from "@news-reader/feeds/programs";
 
-import { dayText, monthText } from "~/utils/dates";
+// scripts/social-images.ts runs before Nuxt defines the "~" alias.
+import { dayText, monthText } from "./dates";
 
 // Noon in UTC is the same day in Lima.
 const noon = (day: string) => new Date(`${day}T12:00:00Z`);
