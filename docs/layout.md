@@ -42,8 +42,9 @@ docs/                   this documentation
 | `kinds/openalex.ts` | Reads a works query from OpenAlex.                                |
 | `kinds/inspire.ts`  | Reads PhD positions from INSPIRE.                                 |
 | `kinds/indico.ts`   | Reads the events of ICTP that accept applications.                |
-| `kinds/sbf/`        | Reads the calls of the SBF and the deadline in their text.        |
+| `kinds/sbf.ts`      | Reads the calls of the SBF.                                       |
 | `kinds/json.ts`     | Downloads JSON for the kinds that read an API.                    |
+| `deadline.ts`       | Finds the last day to apply in Portuguese and Spanish text.       |
 | `store.ts`          | Every SQL statement of the ingest.                                |
 | `images.ts`         | `keepImages`: copies covers to R2.                                |
 | `classify.ts`       | `classifyNew`: labels new articles with Workers AI.               |

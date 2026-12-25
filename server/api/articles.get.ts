@@ -3,16 +3,18 @@ import type { Article, ArticlePage } from "#shared/types/news";
 const PAGE_SIZE = 20;
 
 // A call without a deadline is taken as open for this long.
-const UNDATED_CALL_DAYS = 45;
+const UNDATED_CALL_DAYS = 30;
 
 const LIMA_OFFSET = 5 * 3600;
 const DAY = 86_400;
 
 // The calls still open. The undated ones go first: most are Peruvian, and their
-// deadline is in the call itself.
+// deadline is in the call itself. The label is checked for the dated ones too,
+// because a news item can state a deadline.
 const CALLS = {
-  condition: `(deadline >= unixepoch() OR (label = 'call' AND deadline IS NULL
-    AND published_at >= unixepoch() - ${UNDATED_CALL_DAYS * DAY}))`,
+  condition: `((deadline >= unixepoch() AND label IN ('call', 'event'))
+    OR (label = 'call' AND deadline IS NULL
+      AND published_at >= unixepoch() - ${UNDATED_CALL_DAYS * DAY}))`,
   order: "deadline IS NOT NULL, deadline, published_at DESC, id DESC",
 };
 

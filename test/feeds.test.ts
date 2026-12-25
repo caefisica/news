@@ -289,6 +289,7 @@ describe("gobpe parser", () => {
       author: null,
       image: null,
       published_at: Date.parse("2026-09-29T13:30:00Z") / 1000,
+      deadline: null,
     });
   });
 

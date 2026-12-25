@@ -7,9 +7,12 @@ import { d1, migrate, r2 } from "./db";
 
 const lastSecond = (day: string) => Date.parse(`${day}T23:59:59-05:00`) / 1000;
 
-// Checks a source the migrations add, whose API answers with `body`.
+// Checks a source the migrations add, which answers with `body`: XML as text,
+// anything else as JSON.
 async function check(db: DatabaseSync, name: string, body: unknown) {
-  const request = vi.fn(async (_url: URL) => Response.json(body));
+  const request = vi.fn(async (_url: URL) =>
+    typeof body === "string" ? new Response(body) : Response.json(body),
+  );
   vi.stubGlobal("fetch", request);
 
   const { id } = db.prepare("SELECT id FROM sources WHERE name = ?").get(name) as { id: number };
@@ -59,6 +62,15 @@ const event = (id: string, deadline: string | null) => ({
   deadlineDate: deadline && { date: deadline, time: "00:00:00" },
   modificationDate: { date: "2026-11-20", time: "11:18:49.957547" },
 });
+
+// A feed with one post, whose deadline comes after the part the summary keeps.
+const item = (text: string) => `<rss version="2.0"><channel><item>
+  <title>Becas</title>
+  <link>https://example.org/becas</link>
+  <guid>https://example.org/becas</guid>
+  <pubDate>Mon, 21 Dec 2026 09:00:00 -0500</pubDate>
+  <description><![CDATA[<p>${"Requisitos de la beca. ".repeat(20)}${text}</p>]]></description>
+</item></channel></rss>`;
 
 describe("INSPIRE", () => {
   it("stores an open position as a call with its place and deadline", async () => {
@@ -191,6 +203,46 @@ describe("SBF", () => {
     ]);
 
     expect(stored(db, "deadline")).toEqual([{ deadline: lastSecond("2027-01-25") }]);
+  });
+});
+
+describe("Spanish calls", () => {
+  it.each([
+    ["Pueden postular sin límite de edad hasta el 15 de enero de 2027.", "2027-01-15"],
+    ["Los interesados pueden postular en www.gob.pe hasta el martes 5 de enero.", "2027-01-05"],
+    [
+      "Las postulaciones cierran el 9 de enero. Las postulaciones cierran el 2 de enero.",
+      "2027-01-09",
+    ],
+    [
+      "El plazo se iniciará el 30 de octubre 2026 y finalizará el 31 de marzo del 2027.",
+      "2027-03-31",
+    ],
+    [
+      "CIERRE DE CONVOCATORIA: Erfurt - 25 de octubre de 2026 Leipzig - 28 DE DICIEMBRE 2026",
+      "2026-12-28",
+    ],
+    ["Cierre de convocatoria: estancias entre 1 de febrero y 30 de junio de 2026", "2026-06-30"],
+  ])("reads the deadline of «%s»", async (text, day) => {
+    await check(db, "PRONABEC", item(text));
+
+    expect(stored(db, "deadline")).toEqual([{ deadline: lastSecond(day) }]);
+  });
+
+  it.each([
+    "Los seleccionados deberán aceptar la beca desde el 16 hasta el 21 de diciembre.",
+    "Los resultados se publicarán a partir del 9 de junio de 2027.",
+    "Más de 9000 postulantes rendirán el examen el 7 de enero de 2027.",
+  ])("reads none in «%s»", async (text) => {
+    await check(db, "PRONABEC", item(text));
+
+    expect(stored(db, "deadline")).toEqual([{ deadline: null }]);
+  });
+
+  it("reads the deadline of a Blogger post", async () => {
+    await check(db, "OGCRI-UNMSM", item("Fecha límite de postulación: 11 de enero de 2027"));
+
+    expect(stored(db, "deadline")).toEqual([{ deadline: lastSecond("2027-01-11") }]);
   });
 });
 

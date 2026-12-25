@@ -1,5 +1,6 @@
 import type { Article } from "../../../types";
 import type { FeedItem } from "../fetch";
+import { spanishDeadline } from "./deadline";
 import { identityParser } from "./identity";
 
 export function blogspotParser(item: FeedItem): Article {
@@ -14,5 +15,10 @@ export function blogspotParser(item: FeedItem): Article {
   // Blogger writes the author as "noreply@blogger.com (Name)".
   const author = base.author?.replace(/^noreply@blogger\.com \((.+)\)$/u, "$1") ?? null;
 
-  return { ...base, author, description: cleaned || base.description };
+  return {
+    ...base,
+    author,
+    description: cleaned || base.description,
+    deadline: spanishDeadline(item, base.published_at),
+  };
 }

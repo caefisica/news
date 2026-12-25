@@ -1,7 +1,7 @@
-import { cleanText, epochSeconds, truncate } from "../../text";
-import type { Article } from "../../types";
-import { fetchJson, listFrom } from "../json";
-import { deadlineIn } from "./deadline";
+import { deadlineIn, PORTUGUESE } from "../deadline";
+import { cleanText, epochSeconds, truncate } from "../text";
+import type { Article } from "../types";
+import { fetchJson, listFrom } from "./json";
 
 const ADMISSIONS = 456;
 const FOR_STUDENTS = /mestrado|doutorado|escola|school|ver[ãa]o|bolsa/iu;
@@ -22,18 +22,18 @@ const isForStudents = ({ categories, title }: Post) =>
 function toArticle(post: Post): Article {
   const title = cleanText(post.title.rendered);
   const text = cleanText(post.content.rendered);
-  const postedOn = post.date_gmt.slice(0, 10);
+  const postedAt = epochSeconds(`${post.date_gmt}Z`);
 
   return {
     // The society posts the same call again as a reminder, under another id.
-    guid: `${title.toLowerCase()} ${postedOn.slice(0, 4)}`,
+    guid: `${title.toLowerCase()} ${post.date_gmt.slice(0, 4)}`,
     title,
     link: post.link,
     description: truncate(text) || null,
     author: null,
     image: null,
-    published_at: epochSeconds(`${post.date_gmt}Z`),
-    deadline: deadlineIn(text, postedOn),
+    published_at: postedAt,
+    deadline: deadlineIn(text, postedAt, PORTUGUESE),
   };
 }
 
