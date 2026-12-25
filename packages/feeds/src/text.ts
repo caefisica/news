@@ -41,6 +41,9 @@ function isTagStart(character: string | undefined): boolean {
   return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
 }
 
+// A block's text is separate from the text before it, even without a space.
+const BLOCK_TAG = /^\/?(?:p|div|br|li|ul|ol|h[1-6]|tr|td|table|section)\b/iu;
+
 function stripHtml(html: string): string {
   const text: string[] = [];
 
@@ -48,6 +51,7 @@ function stripHtml(html: string): string {
     if (html[index] === "<" && isTagStart(html[index + 1])) {
       const end = html.indexOf(">", index + 2);
       if (end !== -1) {
+        if (BLOCK_TAG.test(html.slice(index + 1, end))) text.push(" ");
         index = end;
         continue;
       }
@@ -76,4 +80,9 @@ export function summary(text: string | undefined): string | null {
 export function epochSeconds(date: string | undefined): number | null {
   const ms = Date.parse(date ?? "");
   return Number.isNaN(ms) ? null : Math.floor(ms / 1000);
+}
+
+// The last second of a "2027-01-31" day for a reader in Lima.
+export function endOfDayInLima(day: string): number | null {
+  return epochSeconds(`${day}T23:59:59-05:00`);
 }

@@ -1,7 +1,7 @@
 import {
+  API_INTERVAL_MINUTES,
   CRON_INTERVAL_MINUTES,
   INSTAGRAM_INTERVAL_MINUTES,
-  OPENALEX_INTERVAL_MINUTES,
 } from "@news-reader/feeds/schedule";
 
 function every(minutes: number): string {
@@ -13,7 +13,7 @@ function every(minutes: number): string {
 export const CHECKS = {
   feeds: every(CRON_INTERVAL_MINUTES),
   instagram: every(INSTAGRAM_INTERVAL_MINUTES),
-  papers: every(OPENALEX_INTERVAL_MINUTES),
+  apis: every(API_INTERVAL_MINUTES),
 };
 
-export const CADENCE = `Revisamos las fuentes web ${CHECKS.feeds}, las cuentas de Instagram ${CHECKS.instagram} y los artículos científicos ${CHECKS.papers}.`;
+export const CADENCE = `Revisamos las fuentes web ${CHECKS.feeds}, las cuentas de Instagram ${CHECKS.instagram} y los artículos científicos y las convocatorias del extranjero ${CHECKS.apis}.`;

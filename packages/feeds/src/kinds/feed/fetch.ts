@@ -14,6 +14,7 @@ export interface FeedItem {
   author?: string;
   description?: string;
   content?: string;
+  categories?: string[];
 }
 
 const CDATA_PROPERTY = "__cdata";
@@ -70,6 +71,11 @@ function textValue(value: unknown): string | undefined {
   return text === "" ? undefined : text;
 }
 
+function textValues(item: unknown[], fieldName: string): string[] | undefined {
+  const values = item.flatMap((child) => textValue(fieldValue([child], fieldName)) ?? []);
+  return values.length === 0 ? undefined : values;
+}
+
 function attributeValue(value: unknown, attribute: string): string | undefined {
   if (!isXmlObject(value)) return undefined;
 
@@ -103,6 +109,7 @@ function itemFromNode(item: unknown): FeedItem | undefined {
         textValue(fieldValue(item, "description")) ?? textValue(fieldValue(item, "summary")),
       content:
         textValue(fieldValue(item, "content:encoded")) ?? textValue(fieldValue(item, "content")),
+      categories: textValues(item, "category"),
     };
 
     return Object.values(mapped).some((value) => value !== undefined) ? mapped : undefined;

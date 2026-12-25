@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { Article } from "#shared/types/news";
-import { isoDate, longDate } from "~/utils/dates";
+import { deadlineText, isoDate, longDate } from "~/utils/dates";
 import { dotClass } from "~/utils/sources";
 
-const props = defineProps<{ article: Article | null }>();
+const props = defineProps<{ article: Article | null; now: Date }>();
 
 const { isSaved, toggle } = useSavedArticles();
 const saved = computed(() => (props.article ? isSaved(props.article.id) : false));
 const tag = computed(() => (props.article ? articleTag(props.article) : null));
 const date = computed(() => longDate(props.article?.published_at ?? null));
+const deadline = computed(() => deadlineText(props.article?.deadline, props.now));
 const iso = computed(() => isoDate(props.article?.published_at ?? null) ?? undefined);
 
 // A cover that was never copied still points to Instagram, whose links expire.
@@ -37,6 +38,11 @@ watch(
       <time v-if="date" :datetime="iso">{{ date }}</time>
       <span v-if="date && article.author"> · </span>
       <span v-if="article.author">{{ article.author }}</span>
+    </p>
+
+    <p v-if="deadline" class="detail-deadline">
+      <Icon name="solar:calendar-linear" size="16" />
+      {{ deadline }}
     </p>
 
     <div class="detail-actions">
@@ -121,6 +127,15 @@ watch(
 .detail-byline {
   color: var(--text-3);
   font-size: var(--text-xs);
+}
+
+.detail-deadline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-1);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
 .detail-actions {

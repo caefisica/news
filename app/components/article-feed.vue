@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Article, ArticlePage, Source } from "#shared/types/news";
 import { CADENCE } from "~/utils/cadence";
+import { groupByDay, groupByDeadline } from "~/utils/dates";
+import type { ArticleGroup } from "~/utils/dates";
 
 const SKELETON_ROWS = 12;
 const NO_ARTICLES: ArticlePage = { articles: [], page: 1, pageSize: 0 };
@@ -8,7 +10,7 @@ const NO_ARTICLES: ArticlePage = { articles: [], page: 1, pageSize: 0 };
 // A full page means the server may hold more.
 const isFull = (page: ArticlePage) => page.pageSize > 0 && page.articles.length === page.pageSize;
 
-const props = defineProps<{ sources: Source[] }>();
+const props = defineProps<{ sources: Source[]; calls?: boolean }>();
 const emit = defineEmits<{ escape: [] }>();
 
 const requestFetch = useRequestFetch();
@@ -16,7 +18,16 @@ const { q, categories, sourceIds, active, allowedSourceIds, clear } = useFeedFil
   toRef(props, "sources"),
 );
 
+// The front page, before any search or filter, is a selection.
+const isFront = computed(() => !props.calls && !active.value);
+
+const view = computed(() => {
+  if (props.calls) return "calls";
+  return isFront.value ? "front" : undefined;
+});
+
 const params = computed(() => ({
+  view: view.value,
   q: q.value || undefined,
   source_id: allowedSourceIds.value?.join(","),
 }));
@@ -28,9 +39,19 @@ function fetchPage(page: number, query = params.value) {
 }
 
 const { data, status, error, refresh } = useAsyncData(
-  "feed",
+  props.calls ? "calls" : "feed",
   () => (nothingAllowed.value ? Promise.resolve(NO_ARTICLES) : fetchPage(1)),
   { watch: [params] },
+);
+
+// The front page works without it, so a failure only leaves the group out.
+const { data: closingSoon } = useAsyncData(
+  "closing-soon",
+  () =>
+    isFront.value
+      ? requestFetch<{ articles: Article[] }>("/api/closing-soon")
+      : Promise.resolve({ articles: [] }),
+  { watch: [isFront] },
 );
 
 const laterArticles = ref<Article[]>([]);
@@ -43,6 +64,29 @@ let observer: IntersectionObserver | undefined;
 let generation = 0;
 
 const articles = computed(() => [...(data.value?.articles ?? []), ...laterArticles.value]);
+
+const now = new Date();
+
+const groups = computed<ArticleGroup<Article>[]>(() => {
+  if (props.calls) return groupByDeadline(articles.value, now);
+
+  const closing = isFront.value ? (closingSoon.value?.articles ?? []) : [];
+  if (closing.length === 0) return groupByDay(articles.value, now);
+
+  const closingIds = new Set(closing.map(({ id }) => id));
+  const rest = articles.value.filter(({ id }) => !closingIds.has(id));
+  return [
+    {
+      key: "closing-soon",
+      label: "Cierran pronto",
+      items: closing,
+      by: "deadline",
+      more: "/convocatorias",
+    },
+    ...groupByDay(rest, now),
+  ];
+});
+
 const hasMore = computed(() => !exhausted.value && data.value !== undefined && isFull(data.value));
 
 // A new first page replaces the list, so a page still in flight is stale.
@@ -124,7 +168,7 @@ const emptyText = computed(() => {
     );
     parts.push(`${names.length === 1 ? "la fuente" : "las fuentes"} ${listFormat.format(names)}`);
   }
-  if (parts.length === 0) return CADENCE;
+  if (parts.length === 0) return props.calls ? "No hay convocatorias abiertas ahora." : CADENCE;
   const hint =
     parts.length === 1 && q.value ? "Prueba con otras palabras." : "Prueba con menos filtros.";
   return `No hay artículos para ${listFormat.format(parts)}. ${hint}`;
@@ -144,7 +188,7 @@ const statusText = computed(() => {
   <div class="feed" :aria-busy="pending">
     <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ statusText }}</p>
 
-    <ArticleBrowser :articles="articles" :stale="pending" @escape="emit('escape')">
+    <ArticleBrowser :groups="groups" :stale="pending" @escape="emit('escape')">
       <template v-if="failed" #state>
         <StatePanel
           tone="danger"
@@ -173,7 +217,9 @@ const statusText = computed(() => {
         <span>No se pudieron cargar más artículos.</span>
         <button type="button" class="btn" @click="retryMore">Reintentar</button>
       </div>
-      <p v-else-if="!hasMore" class="feed-note">No hay más artículos.</p>
+      <p v-else-if="!hasMore" class="feed-note">
+        {{ calls ? "No hay más convocatorias." : "No hay más artículos." }}
+      </p>
     </ArticleBrowser>
   </div>
 </template>

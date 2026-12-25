@@ -3,12 +3,13 @@
 The interface is a Nuxt app in [`app/`](../app). Its text is in Spanish. It
 reads the [API](api.md) and has no write route.
 
-| Route        | Shows                                                                      |
-| ------------ | -------------------------------------------------------------------------- |
-| `/`          | The articles, with category, source and text filters.                      |
-| `/guardados` | The articles saved in this browser.                                        |
-| `/sources`   | Each source's last check and failure. See [failures](sources.md#failures). |
-| `/about`     | What the site is, how it works and how to suggest a source.                |
+| Route            | Shows                                                                      |
+| ---------------- | -------------------------------------------------------------------------- |
+| `/`              | The articles, with category, source and text filters.                      |
+| `/convocatorias` | What is open to applications, by closing date.                             |
+| `/guardados`     | The articles saved in this browser.                                        |
+| `/sources`       | Each source's last check and failure. See [failures](sources.md#failures). |
+| `/about`         | What the site is, how it works and how to suggest a source.                |
 
 ## Articles and filters
 
@@ -28,10 +29,20 @@ The API has no category filter. The app turns the selected categories and
 sources into the sources that match both, and sends their ids as `source_id`. A
 selection that matches no source sends no request.
 
-Articles are grouped under day headings (`Hoy`, `Ayer`, `Esta semana`, then one
-heading per month). Days and times use the `America/Lima` time zone, and the
-week starts on Monday ([`dates.ts`](../app/utils/dates.ts)). An article with no
-valid date goes under `Sin fecha`.
+With no filter, `/` is the front page. It asks for
+[`view=front`](api.md#get-apiarticles), so foreign outlets do not fill it, and
+starts with the calls that close soon. A filter or a search covers every
+article.
+
+`/convocatorias` asks for `view=calls` and takes the same filters. It groups the
+calls by when they close, and a row shows the closing date in place of the
+publication date.
+
+On the other pages, articles are grouped under day headings (`Hoy`, `Ayer`,
+`Esta semana`, then one heading per month). Days and times use the
+`America/Lima` time zone, and the week starts on Monday
+([`dates.ts`](../app/utils/dates.ts)). An article with no valid date goes under
+`Sin fecha`.
 
 ## Keyboard shortcuts
 

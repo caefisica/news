@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { groupByDay } from "~/utils/dates";
+
 useSeoMeta({
   title: "Guardados",
   description: "Los artículos que guardaste en este navegador.",
@@ -7,8 +9,12 @@ useSeoMeta({
 const { saved, ready } = useSavedArticles();
 
 // Day headings need the list newest first, whatever order the articles were saved in.
-const articles = computed(() =>
-  saved.value.toSorted((a, b) => (b.published_at ?? 0) - (a.published_at ?? 0)),
+const now = new Date();
+const groups = computed(() =>
+  groupByDay(
+    saved.value.toSorted((a, b) => (b.published_at ?? 0) - (a.published_at ?? 0)),
+    now,
+  ),
 );
 
 const statusText = computed(() => {
@@ -27,7 +33,7 @@ const statusText = computed(() => {
 
     <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ statusText }}</p>
 
-    <ArticleBrowser :articles="articles">
+    <ArticleBrowser :groups="groups">
       <template v-if="!ready" #state>
         <ArticleSkeleton :rows="3" />
       </template>

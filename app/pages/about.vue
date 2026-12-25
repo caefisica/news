@@ -20,10 +20,20 @@ useSeoMeta({
 
         <h2>Cómo funciona</h2>
         <p>
-          Un sistema automático revisa los feeds {{ CHECKS.feeds }}, las cuentas de Instagram
-          {{ CHECKS.instagram }} y los artículos científicos de autores en Perú (según OpenAlex)
-          {{ CHECKS.papers }}. Guarda todo en una base de datos y la página principal lo muestra
+          Un sistema automático revisa los feeds {{ CHECKS.feeds }} y las cuentas de Instagram
+          {{ CHECKS.instagram }}. Los artículos científicos de autores en Perú (según OpenAlex) y
+          las convocatorias de INSPIRE, el ICTP y la Sociedad Brasileña de Física se revisan
+          {{ CHECKS.apis }}. Todo queda en una base de datos y la página principal lo muestra
           directamente, sin que tu navegador tenga que contactar cada fuente por separado.
+        </p>
+        <p>
+          <NuxtLink to="/convocatorias" class="link">Convocatorias</NuxtLink> ordena por fecha de
+          cierre lo que sigue abierto. La fecha se lee de cada fuente de forma automática. Antes de
+          postular, confírmala en el original junto con los requisitos.
+        </p>
+        <p>
+          La página de inicio muestra como máximo una noticia al día de cada medio extranjero. Para
+          verlas todas, elige la fuente en el menú.
         </p>
         <p>
           Un modelo automático oculta la publicidad institucional: ceremonias, saludos, deportes y
@@ -82,6 +92,10 @@ useSeoMeta({
 .doc-lead {
   color: var(--text-1);
   font-size: var(--text-md);
+}
+
+.doc p + p:not(.doc-foot) {
+  margin-top: var(--space-3);
 }
 
 .doc h2 {

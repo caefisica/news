@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { groupByDay, isValidTimestamp, longDate, shortDate } from "~/utils/dates";
+import {
+  deadlineText,
+  groupByDay,
+  groupByDeadline,
+  isValidTimestamp,
+  longDate,
+  shortDate,
+} from "~/utils/dates";
 
 // Friday 2 October 2026, 10:00 in Lima (UTC-5).
 const now = new Date("2026-10-02T15:00:00Z");
@@ -45,6 +52,37 @@ describe("groupByDay", () => {
   it("gives every group a key that is a valid id", () => {
     const groups = groupByDay([{ published_at: lima("2026-08-10T12:00:00") }], now);
     expect(groups[0]?.key).toBe("month-2026-08");
+  });
+});
+
+describe("groupByDeadline", () => {
+  it("separates undated calls, the next seven days and each later month", () => {
+    const items = [
+      { id: 1, deadline: null },
+      { id: 2, deadline: lima("2026-10-02T23:59:59") },
+      { id: 3, deadline: lima("2026-10-08T23:59:59") },
+      { id: 4, deadline: lima("2026-10-09T23:59:59") },
+      { id: 5, deadline: lima("2027-01-15T23:59:59") },
+    ];
+
+    const groups = groupByDeadline(items, now);
+
+    expect(groups.map((group) => [group.label, group.items.map((item) => item.id)])).toEqual([
+      ["Consulta el cierre en la fuente", [1]],
+      ["Cierran en los próximos 7 días", [2, 3]],
+      ["Cierran en octubre de 2026", [4]],
+      ["Cierran en enero de 2027", [5]],
+    ]);
+  });
+});
+
+describe("deadlineText", () => {
+  it("says whether the call is still open on its last day", () => {
+    const deadline = lima("2026-10-02T23:59:59");
+
+    expect(deadlineText(deadline, now)).toMatch(/^Cierra el viernes, 2 de octubre/u);
+    expect(deadlineText(deadline, new Date("2026-10-03T15:00:00Z"))).toMatch(/^Cerró el/u);
+    expect(deadlineText(null, now)).toBeNull();
   });
 });
 

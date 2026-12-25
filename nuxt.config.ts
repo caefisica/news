@@ -41,6 +41,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      htmlAttrs: { lang: "es" },
       title: "RSS para Físicos",
       meta: [
         { charset: "utf-8" },

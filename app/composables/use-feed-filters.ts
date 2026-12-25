@@ -95,7 +95,8 @@ export function useFeedFilters(sources: Ref<Source[]>) {
         (id) => sources.value.find((source) => source.id === id)?.name ?? `Fuente ${id}`,
       ),
     ];
-    return names.length > 0 ? names.join(" · ") : "Todo";
+    if (names.length > 0) return names.join(" · ");
+    return q.value ? "Todo" : "Inicio";
   });
 
   function setQuery(value: string) {

@@ -15,9 +15,9 @@ read the D1 details from there. The shared Cloudflare account ID is in
 | ----------------- | --------------------- | --------------------------------------------------------------- |
 | `id`              | `INTEGER` (key)       | Identifier.                                                     |
 | `name`            | `TEXT`                | The name the reader sees.                                       |
-| `url`             | `TEXT`, unique        | The feed, Instagram profile or OpenAlex query URL.              |
+| `url`             | `TEXT`, unique        | The feed, Instagram profile or API query URL.                   |
 | `enabled`         | `INTEGER`, 1          | With `0`, the source is not checked and not in the API.         |
-| `kind`            | `TEXT`, `'feed'`      | How the items are fetched: `feed`, `instagram`, `openalex`.     |
+| `kind`            | `TEXT`, `'feed'`      | How the items are fetched. See [sources](sources.md).           |
 | `parser`          | `TEXT`, may be `NULL` | How a feed's items are read. See [parsers](sources.md#parsers). |
 | `category`        | `TEXT`, may be `NULL` | `becas`, `institucional`, `divulgacion` or `ciencia`.           |
 | `language`        | `TEXT`, `'es'`        | ISO 639-1 code of the source's language.                        |
@@ -44,9 +44,11 @@ them.
 | `published_at` | `INTEGER`       | Publication time, in Unix seconds.                |
 | `fetched_at`   | `INTEGER`       | Time it was stored, in Unix seconds.              |
 | `label`        | `TEXT`          | See [filtering](sources.md#filtering).            |
+| `deadline`     | `INTEGER`       | Last second to apply, in Unix seconds, or `NULL`. |
 
-The pair `(source_id, guid)` is unique. The indexes are `idx_articles_published`
-and `idx_articles_source`.
+The pair `(source_id, guid)` is unique. The indexes are
+`idx_articles_published`, `idx_articles_source` and `idx_articles_deadline`,
+which holds only the articles with a deadline.
 
 ## Views
 

@@ -190,7 +190,38 @@ const rdf = `<?xml version="1.0" encoding="UTF-8"?>
   </item>
 </rdf:RDF>`;
 
+const physicsworld = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <item>
+      <title>Muons cross a crystal</title>
+      <link>https://example.org/muons</link>
+      <category>Particle and nuclear</category>
+      <category>Research update</category>
+    </item>
+    <item>
+      <title>How a new pump keeps labs cold</title>
+      <link>https://example.org/pump</link>
+      <category>Materials</category>
+      <category>Sponsored</category>
+    </item>
+    <item>
+      <title>Quiz of the week: what did they find?</title>
+      <link>https://example.org/quiz</link>
+    </item>
+    <item>
+      <title>Physics World puzzle: crossword 12</title>
+      <link>https://example.org/puzzle</link>
+    </item>
+    <item>
+      <title>The new podcast on dark matter</title>
+      <link>https://example.org/podcast</link>
+    </item>
+  </channel>
+</rss>`;
+
 const routes: Record<string, string> = {
+  "/physicsworld": physicsworld,
   "/rdf": rdf,
   "/stylesheet": stylesheet,
   "/wordpress": wordpress,
@@ -266,6 +297,17 @@ describe("gobpe parser", () => {
 
     expect(db.prepare("SELECT title FROM articles").all()).toEqual([
       { title: "Sismo de magnitud 5 sacude Arequipa" },
+    ]);
+  });
+});
+
+describe("physicsworld parser", () => {
+  it("ingests the news and skips sponsored posts, quizzes, puzzles and podcasts", async () => {
+    const db = migrate();
+    await ingestInto(db, "/physicsworld", "physicsworld");
+
+    expect(db.prepare("SELECT title FROM articles").all()).toEqual([
+      { title: "Muons cross a crystal" },
     ]);
   });
 });

@@ -22,7 +22,7 @@ docs/                   this documentation
 
 | Folder         | Contents                                                                                  |
 | -------------- | ----------------------------------------------------------------------------------------- |
-| `pages/`       | The routes `/` (articles), `/guardados`, `/sources` and `/about`.                         |
+| `pages/`       | The routes. [Web app](app.md) lists them.                                                 |
 | `components/`  | Interface components, such as the sidebar, the article list and detail, and the search.   |
 | `composables/` | View filters, sources, saved articles and a media-query helper.                           |
 | `utils/`       | Dates, source colors, the check cadence and the guard that keeps shortcuts out of typing. |
@@ -40,6 +40,10 @@ docs/                   this documentation
 | `kinds/feed/`       | Downloads RSS and Atom feeds, and the feed parsers in `parsers/`. |
 | `kinds/instagram/`  | Downloads the posts of an account and builds their titles.        |
 | `kinds/openalex.ts` | Reads a works query from OpenAlex.                                |
+| `kinds/inspire.ts`  | Reads PhD positions from INSPIRE.                                 |
+| `kinds/indico.ts`   | Reads the events of ICTP that accept applications.                |
+| `kinds/sbf/`        | Reads the calls of the SBF and the deadline in their text.        |
+| `kinds/json.ts`     | Downloads JSON for the kinds that read an API.                    |
 | `store.ts`          | Every SQL statement of the ingest.                                |
 | `images.ts`         | `keepImages`: copies covers to R2.                                |
 | `classify.ts`       | `classifyNew`: labels new articles with Workers AI.               |

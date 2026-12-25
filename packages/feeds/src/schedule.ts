@@ -8,13 +8,16 @@ export const CRON_SCHEDULE = `*/${CRON_INTERVAL_MINUTES} * * * *`;
 // often than a feed. It must be a multiple of the cron period.
 export const INSTAGRAM_INTERVAL_MINUTES = 60;
 
-// OpenAlex has a daily budget, and its papers change slowly.
-export const OPENALEX_INTERVAL_MINUTES = 360;
+// Papers and calls change slowly, and OpenAlex has a daily budget.
+export const API_INTERVAL_MINUTES = 360;
 
 const INTERVAL_MINUTES: Record<SourceKind, number> = {
   feed: CRON_INTERVAL_MINUTES,
   instagram: INSTAGRAM_INTERVAL_MINUTES,
-  openalex: OPENALEX_INTERVAL_MINUTES,
+  openalex: API_INTERVAL_MINUTES,
+  inspire: API_INTERVAL_MINUTES,
+  indico: API_INTERVAL_MINUTES,
+  sbf: API_INTERVAL_MINUTES,
 };
 
 // Pick the sources to fetch on the cron run scheduled at `scheduledTime`
