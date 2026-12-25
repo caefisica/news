@@ -13,8 +13,10 @@ export interface Article {
   // Optional because saved articles in localStorage predate these columns.
   language?: string;
   image?: string | null;
-  // paper, call, policy or news; null until the ingest worker classifies it.
+  // paper, call, event, policy or news; null until the ingest worker classifies it.
   label?: string | null;
+  // The last second to apply, or null when the source gives none.
+  deadline?: number | null;
 }
 
 export interface ArticlePage {

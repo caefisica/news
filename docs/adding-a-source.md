@@ -15,6 +15,9 @@ the parser already exists. Before you start, read the
 | APS Physics               | `feed`      | `aps`                  |
 | Public Instagram account  | `instagram` | `NULL`                 |
 | OpenAlex works query      | `openalex`  | `NULL`                 |
+| INSPIRE jobs query        | `inspire`   | `NULL`                 |
+| ICTP Indico category      | `indico`    | `NULL`                 |
+| SBF WordPress posts query | `sbf`       | `NULL`                 |
 
 [Sources](sources.md#parsers) describes each parser. If the feed needs another
 one, write it in

@@ -37,6 +37,14 @@ const longFormat = new Intl.DateTimeFormat("es-PE", {
   hourCycle: "h23",
 });
 
+const longDayFormat = new Intl.DateTimeFormat("es-PE", {
+  timeZone: TIME_ZONE,
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
 export type DayGroup = "today" | "yesterday" | "week" | "month" | "none";
 
 export function isValidTimestamp(ts: unknown): ts is number {
@@ -72,6 +80,10 @@ export interface ArticleGroup<T> {
   key: string;
   label: string;
   items: T[];
+  // The date its rows show.
+  by: "published_at" | "deadline";
+  // A page with more articles like these.
+  more?: string;
 }
 
 // Group a list already sorted by date, newest first, under day headings.
@@ -96,9 +108,37 @@ export function groupByDay<T extends { published_at: number | null }>(
     }
     const last = groups.at(-1);
     if (last?.key === key) last.items.push(item);
-    else groups.push({ key, label, items: [item] });
+    else groups.push({ key, label, items: [item], by: "published_at" });
   }
   return groups;
+}
+
+// Group a list already sorted by deadline, undated ones first.
+export function groupByDeadline<T extends { deadline?: number | null }>(
+  items: T[],
+  now: Date,
+): ArticleGroup<T>[] {
+  const groups: ArticleGroup<T>[] = [];
+  for (const item of items) {
+    const { key, label } = deadlineHeading(item.deadline, now);
+    const last = groups.at(-1);
+    if (last?.key === key) last.items.push(item);
+    else groups.push({ key, label, items: [item], by: "deadline" });
+  }
+  return groups;
+}
+
+function deadlineHeading(ts: number | null | undefined, now: Date): { key: string; label: string } {
+  if (!isValidTimestamp(ts)) return { key: "undated", label: "Consulta el cierre en la fuente" };
+
+  const date = new Date(ts * 1000);
+  if (limaDay(date) - limaDay(now) < 7) {
+    return { key: "closing", label: "Cierran en los próximos 7 días" };
+  }
+  return {
+    key: `closing-${dayFormat.format(date).slice(0, 7)}`,
+    label: `Cierran en ${monthFormat.format(date)}`,
+  };
 }
 
 // The row shows the time for recent days, the weekday this week and the day otherwise.
@@ -109,6 +149,17 @@ export function shortDate(ts: number | null, now: Date): string | null {
   if (group === "today" || group === "yesterday") return timeFormat.format(date);
   if (group === "week") return weekdayFormat.format(date);
   return dayMonthFormat.format(date);
+}
+
+export function shortDeadline(ts: number | null | undefined): string | null {
+  return isValidTimestamp(ts) ? dayMonthFormat.format(new Date(ts * 1000)) : null;
+}
+
+// "Cierra el viernes, 15 de enero de 2027", or in the past once it closed.
+export function deadlineText(ts: number | null | undefined, now: Date): string | null {
+  if (!isValidTimestamp(ts)) return null;
+  const date = new Date(ts * 1000);
+  return `${date < now ? "Cerró" : "Cierra"} el ${longDayFormat.format(date)}`;
 }
 
 export function longDate(ts: number | null): string | null {

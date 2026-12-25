@@ -19,8 +19,6 @@ const THEMES = [
   { id: "system", label: "Sistema" },
 ] as const;
 
-const total = computed(() => sources.value.reduce((sum, source) => sum + source.article_count, 0));
-
 function categoryCount(id: string): number {
   return sources.value
     .filter((source) => source.category === id)
@@ -110,8 +108,17 @@ function onKeydown(event: KeyboardEvent) {
           <li>
             <NuxtLink to="/" class="nav-item" :aria-current="current('/')">
               <Icon name="solar:inbox-line-linear" size="16" class="nav-icon" />
-              <span class="nav-label">Todo</span>
-              <span v-if="total > 0" class="nav-count">{{ total }}</span>
+              <span class="nav-label">Inicio</span>
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink
+              to="/convocatorias"
+              class="nav-item"
+              :aria-current="current('/convocatorias')"
+            >
+              <Icon name="solar:calendar-linear" size="16" class="nav-icon" />
+              <span class="nav-label">Convocatorias</span>
             </NuxtLink>
           </li>
           <li>

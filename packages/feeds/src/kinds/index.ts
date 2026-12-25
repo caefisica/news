@@ -1,7 +1,10 @@
 import type { Article, Label, Secrets, Source, SourceKind } from "../types";
 import { feedArticles } from "./feed/index";
+import { fetchIndico } from "./indico";
+import { fetchInspire } from "./inspire";
 import { fetchInstagram } from "./instagram/fetch";
 import { fetchOpenAlex } from "./openalex";
+import { fetchSbf } from "./sbf/index";
 
 // What ingest needs from a kind of source. How often each kind is checked is in
 // schedule.ts, which the web app also reads.
@@ -19,4 +22,7 @@ export const kinds: Record<SourceKind, Kind> = {
     fetch: (source, secrets) => fetchOpenAlex(source.url, secrets.OPENALEX_API_KEY),
     label: "paper",
   },
+  inspire: { fetch: (source) => fetchInspire(source.url), label: "call" },
+  indico: { fetch: (source) => fetchIndico(source.url), label: "event" },
+  sbf: { fetch: (source) => fetchSbf(source.url), label: "call" },
 };

@@ -1,4 +1,4 @@
-export type SourceKind = "feed" | "instagram" | "openalex";
+export type SourceKind = "feed" | "instagram" | "openalex" | "inspire" | "indico" | "sbf";
 
 export interface Source {
   id: number;
@@ -19,6 +19,8 @@ export interface Article {
   author: string | null;
   image: string | null;
   published_at: number | null;
+  // The last second to apply. Only kinds that know deadlines set it.
+  deadline?: number | null;
 }
 
 export type Label = "paper" | "call" | "event" | "policy" | "news" | "skip";

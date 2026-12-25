@@ -60,6 +60,7 @@ export async function ingestSource(id: number, env: IngestEnv): Promise<void> {
   const articles = fetched.filter(complete);
   try {
     const inserted = await store.insertArticles(env.DB, source.id, articles);
+    await store.updateDeadlines(env.DB, source.id, articles);
     await store.recordSuccess(env.DB, source.id);
     await keepImages(source, articles, env.DB, env.IMAGES);
     console.log(

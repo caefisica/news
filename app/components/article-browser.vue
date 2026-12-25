@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Article } from "#shared/types/news";
+import type { ArticleGroup } from "~/utils/dates";
 import { ignoreShortcut } from "~/utils/keys";
 
 const WIDTH_KEY = "nr:detail-width";
@@ -8,7 +9,7 @@ const MAX_WIDTH = 720;
 const DEFAULT_WIDTH = 420;
 const KEY_STEP = 16;
 
-const props = defineProps<{ articles: Article[]; stale?: boolean }>();
+const props = defineProps<{ groups: ArticleGroup<Article>[]; stale?: boolean }>();
 // Escape with nothing selected passes on, so the page can clear its search.
 const emit = defineEmits<{ escape: [] }>();
 
@@ -33,7 +34,7 @@ function rowElement(id: number) {
 }
 
 async function move(delta: number) {
-  const list = props.articles;
+  const list = props.groups.flatMap((group) => group.items);
   if (list.length === 0) return;
   const index = list.findIndex((article) => article.id === selectedId.value);
   const next = index === -1 ? 0 : Math.min(Math.max(index + delta, 0), list.length - 1);
@@ -145,7 +146,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       <slot name="state">
         <ArticleList
           :class="{ stale }"
-          :articles="articles"
+          :groups="groups"
           :selected-id="selectedId"
           :wide="wide"
           :now="now"
@@ -172,7 +173,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         @keydown="onResizerKeydown"
       />
       <div class="detail-scroll">
-        <ArticleDetail v-if="!$slots.state" :article="selected" />
+        <ArticleDetail v-if="!$slots.state" :article="selected" :now="now" />
       </div>
     </aside>
   </div>

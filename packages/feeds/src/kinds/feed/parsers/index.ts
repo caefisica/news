@@ -4,6 +4,7 @@ import { apsParser } from "./aps";
 import { blogspotParser } from "./blogspot";
 import { gobpeParser } from "./gobpe";
 import { identityParser } from "./identity";
+import { physicsworldParser } from "./physicsworld";
 import { wordpressParser } from "./wordpress";
 
 export type Parser = (item: FeedItem) => Article;
@@ -14,6 +15,7 @@ const parsers: Record<string, Parser> = {
   wordpress: wordpressParser,
   blogspot: blogspotParser,
   gobpe: gobpeParser,
+  physicsworld: physicsworldParser,
 };
 
 // A key no parser has is a mistake in the sources table, so the source fails

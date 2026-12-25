@@ -59,11 +59,11 @@ folders.
      it was queued is not checked.
    - `kind.fetch` downloads and reads the source with the entry for its `kind`
      in the [kinds registry](../packages/feeds/src/kinds/index.ts): an XML feed,
-     an Instagram account or an OpenAlex query. Each returns normalized
-     articles.
+     an Instagram account or a JSON API. Each returns normalized articles.
    - `insertArticles` stores the articles that have a `guid`, a `title` and a
      `link` with `INSERT OR IGNORE`. The unique key `(source_id, guid)` prevents
-     duplicates, so a later check does not rewrite a stored article.
+     duplicates, so a later check does not rewrite a stored article. Only a
+     deadline that the source moved is updated (`updateDeadlines`).
    - [`keepImages`](../packages/feeds/src/images.ts) copies to R2 the cover of
      each offered article whose `image` is still the source's link, and sets
      `image` to the path of the copy. Source links expire. A failed download

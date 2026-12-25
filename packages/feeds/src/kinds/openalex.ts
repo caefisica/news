@@ -1,6 +1,6 @@
-import { SourceError } from "../errors";
 import { cleanText, epochSeconds, summary } from "../text";
 import type { Article } from "../types";
+import { fetchJson, listFrom } from "./json";
 
 // A paper can reach OpenAlex weeks after its publication date.
 const WINDOW_DAYS = 60;
@@ -66,22 +66,10 @@ export async function fetchOpenAlex(url: string, apiKey?: string): Promise<Artic
   query.searchParams.set("per-page", "100");
   query.searchParams.set("select", FIELDS);
 
-  const res = await fetch(query, {
+  const body = await fetchJson<{ results?: Work[] }>(
+    query,
     // The key goes in a header, so it never appears in a logged URL.
-    headers: {
-      "User-Agent": "caefisica-news-reader/1.0",
-      ...(apiKey && { Authorization: `Bearer ${apiKey}` }),
-    },
-    signal: AbortSignal.timeout(10_000),
-  });
-
-  if (!res.ok) {
-    throw new SourceError(`La fuente respondió con el código ${res.status}.`);
-  }
-
-  const body = await res.json<{ results?: Work[] }>().catch(() => undefined);
-  if (!Array.isArray(body?.results)) {
-    throw new SourceError("OpenAlex respondió con un formato inesperado.");
-  }
-  return body.results.map(toArticle);
+    apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+  );
+  return listFrom(body?.results, "OpenAlex").map(toArticle);
 }

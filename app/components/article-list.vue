@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import type { Article } from "#shared/types/news";
-import { groupByDay } from "~/utils/dates";
+import type { ArticleGroup } from "~/utils/dates";
 
 const props = defineProps<{
-  articles: Article[];
+  groups: ArticleGroup<Article>[];
   selectedId: number | null;
   wide: boolean;
   now: Date;
 }>();
 const emit = defineEmits<{ select: [article: Article] }>();
 
-const groups = computed(() => groupByDay(props.articles, props.now));
+const articles = computed(() => props.groups.flatMap((group) => group.items));
 
 // One row is in the tab order: the selected one, or the first.
 const tabbableId = computed(() =>
-  props.articles.some((article) => article.id === props.selectedId)
+  articles.value.some((article) => article.id === props.selectedId)
     ? props.selectedId
-    : (props.articles[0]?.id ?? null),
+    : (articles.value[0]?.id ?? null),
 );
 </script>
 
@@ -28,12 +28,16 @@ const tabbableId = computed(() =>
       class="group"
       :aria-labelledby="`grupo-${group.key}`"
     >
-      <h2 :id="`grupo-${group.key}`" class="group-head">{{ group.label }}</h2>
+      <div class="group-head">
+        <h2 :id="`grupo-${group.key}`" class="group-title">{{ group.label }}</h2>
+        <NuxtLink v-if="group.more" :to="group.more" class="link">Ver todas</NuxtLink>
+      </div>
       <ul>
         <ArticleRow
           v-for="article in group.items"
           :key="article.id"
           :article="article"
+          :date-shown="group.by"
           :selected="article.id === selectedId"
           :tabbable="article.id === tabbableId"
           :wide="wide"
@@ -52,12 +56,18 @@ const tabbableId = computed(() =>
   z-index: var(--z-sticky);
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   height: var(--group-h);
   padding-inline: var(--space-5);
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-2);
   font-size: var(--text-xs);
+}
+
+.group-title {
+  font-size: inherit;
   font-weight: 500;
 }
 

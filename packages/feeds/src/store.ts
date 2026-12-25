@@ -18,7 +18,7 @@ export function findEnabledSource(db: D1Database, id: number): Promise<Source | 
     .first<Source>();
 }
 
-// Returns how many articles were new. A stored article is never updated.
+// Returns how many articles were new. A stored article is not updated here.
 export async function insertArticles(
   db: D1Database,
   sourceId: number,
@@ -28,8 +28,8 @@ export async function insertArticles(
     return 0;
   }
   const insert = db.prepare(
-    `INSERT OR IGNORE INTO articles (source_id, guid, title, link, description, author, image, published_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT OR IGNORE INTO articles (source_id, guid, title, link, description, author, image, published_at, deadline)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const results = await db.batch(
     articles.map((a) =>
@@ -42,10 +42,27 @@ export async function insertArticles(
         a.author,
         a.image,
         a.published_at,
+        a.deadline ?? null,
       ),
     ),
   );
   return results.reduce((total, result) => total + result.meta.changes, 0);
+}
+
+// Sources extend their deadlines, so a stored one follows its source.
+export async function updateDeadlines(
+  db: D1Database,
+  sourceId: number,
+  articles: Article[],
+): Promise<void> {
+  const dated = articles.filter((a) => a.deadline);
+  if (dated.length === 0) {
+    return;
+  }
+  const update = db.prepare(
+    "UPDATE articles SET deadline = ?1 WHERE source_id = ?2 AND guid = ?3 AND deadline IS NOT ?1",
+  );
+  await db.batch(dated.map((a) => update.bind(a.deadline, sourceId, a.guid)));
 }
 
 export async function recordSuccess(db: D1Database, sourceId: number): Promise<void> {

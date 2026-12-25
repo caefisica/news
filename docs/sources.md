@@ -3,8 +3,8 @@
 A source is one row of the `sources` table (see [database](database.md)). Two
 columns decide how it is processed:
 
-- `kind` says how the articles are fetched and read: `feed`, `instagram` or
-  `openalex`.
+- `kind` says how the articles are fetched and read: `feed`, `instagram`,
+  `openalex`, `inspire`, `indico` or `sbf`.
 - `parser` says how each item of a feed is read. Other kinds leave it `NULL`.
 
 The kinds registry is in
@@ -75,6 +75,30 @@ is refused.
   Then the first three are named.
 - **Date.** The publication date, at noon UTC.
 
+## Calls
+
+Three kinds read calls that a physics student can apply to, each from a public
+JSON API. Their articles carry a `deadline`: the end of its last day in Lima.
+Each check stores a deadline that the source has moved.
+
+| `kind`    | Reads                                                               | Label   |
+| --------- | ------------------------------------------------------------------- | ------- |
+| `inspire` | PhD positions from [INSPIRE](https://inspirehep.net/jobs).          | `call`  |
+| `indico`  | Schools and workshops from [ICTP](https://indico.ictp.it).          | `event` |
+| `sbf`     | Admissions and schools that the Brazilian society of physics posts. | `call`  |
+
+- **INSPIRE** ([`kinds/inspire.ts`](../packages/feeds/src/kinds/inspire.ts)).
+  Closed positions, thesis prizes and CSC studentships, which are only for
+  applicants from China, are left out. The title ends with the institution.
+- **ICTP** ([`kinds/indico.ts`](../packages/feeds/src/kinds/indico.ts)). An
+  event without a deadline, or with one that has passed, is left out. The
+  summary starts with the dates and the place.
+- **SBF** ([`kinds/sbf/`](../packages/feeds/src/kinds/sbf)). Postdocs and jobs
+  are left out. The deadline is read from the Portuguese text
+  ([`deadline.ts`](../packages/feeds/src/kinds/sbf/deadline.ts)): the last date
+  that follows a word such as `inscrições` or `prazo`. It is `NULL` when the
+  post states none, for example when it only links to the call.
+
 ## Parsers
 
 A feed's parser reads each item. The registry is in
@@ -82,16 +106,17 @@ A feed's parser reads each item. The registry is in
 A `NULL` key uses `identity`. An unknown key fails the check, and the log names
 it: `unknown parser "<key>"`.
 
-| Parser      | Use it for                                                                                           |
-| ----------- | ---------------------------------------------------------------------------------------------------- |
-| `identity`  | Standard RSS and Atom feeds.                                                                         |
-| `blogspot`  | Blogger feeds. It strips the "Posted by" and "No comments" footers and keeps only the author's name. |
-| `gobpe`     | `gob.pe` feeds. It skips collection pages and links to the article.                                  |
-| `aps`       | APS Physics. It strips the author line and the "Published" footer from the summary.                  |
-| `wordpress` | WordPress feeds. It strips the "appeared first on" footer from the summary.                          |
+| Parser         | Use it for                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| `identity`     | Standard RSS and Atom feeds.                                                                         |
+| `blogspot`     | Blogger feeds. It strips the "Posted by" and "No comments" footers and keeps only the author's name. |
+| `gobpe`        | `gob.pe` feeds. It skips collection pages and links to the article.                                  |
+| `aps`          | APS Physics. It strips the author line and the "Published" footer from the summary.                  |
+| `wordpress`    | WordPress feeds. It strips the "appeared first on" footer from the summary.                          |
+| `physicsworld` | Physics World. It skips sponsored posts, quizzes and podcasts.                                       |
 
 Every kind returns a normalized article (`guid`, `title`, `link`, `description`,
-`author`, `image`, `published_at`).
+`author`, `image`, `published_at`, and `deadline` for a call).
 
 - `identity` strips HTML tags from the summary. A summary longer than 300
   characters is cut there and ends with `…`. The date comes from `pubDate`,
@@ -126,19 +151,20 @@ on each run:
 | ----------- | ---------------- |
 | `feed`      | Every 15 minutes |
 | `instagram` | Every hour       |
-| `openalex`  | Every 6 hours    |
+| the others  | Every 6 hours    |
 
 Instagram rate-limits data-center IPs, and a Worker uses one. So its accounts
-are checked less often. OpenAlex has a daily budget for each key.
+are checked less often. Papers and calls change slowly, and OpenAlex has a daily
+budget for each key.
 
 `dueSources` divides the scheduled time into 15-minute intervals. A source is
 due when that interval number is divisible by the number of intervals in its
-period: 1 for a feed, 4 for Instagram and 24 for OpenAlex. So accounts are
-checked on the hour (UTC), and papers at 00:00, 06:00, 12:00 and 18:00 UTC.
-`dueSources` keeps no state, so a source that cannot be downloaded or parsed is
-checked again when it is next due: 15 minutes later for a feed, on the next hour
-for Instagram. A failed write to the database is the exception. The queue
-[retries](architecture.md#the-ingest-flow) the whole message at once. The
+period: 1 for a feed, 4 for Instagram and 24 for the others. So accounts are
+checked on the hour (UTC), and papers and calls at 00:00, 06:00, 12:00 and 18:00
+UTC. `dueSources` keeps no state, so a source that cannot be downloaded or
+parsed is checked again when it is next due: 15 minutes later for a feed, on the
+next hour for Instagram. A failed write to the database is the exception. The
+queue [retries](architecture.md#the-ingest-flow) the whole message at once. The
 constants that set the periods are in `schedule.ts`, with the rules they must
 follow.
 

@@ -1,0 +1,209 @@
+import type { DatabaseSync } from "node:sqlite";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ingestSource } from "../packages/feeds/src/index";
+import { d1, migrate, r2 } from "./db";
+
+const lastSecond = (day: string) => Date.parse(`${day}T23:59:59-05:00`) / 1000;
+
+// Checks a source the migrations add, whose API answers with `body`.
+async function check(db: DatabaseSync, name: string, body: unknown) {
+  const request = vi.fn(async (_url: URL) => Response.json(body));
+  vi.stubGlobal("fetch", request);
+
+  const { id } = db.prepare("SELECT id FROM sources WHERE name = ?").get(name) as { id: number };
+  await ingestSource(id, { DB: d1(db), IMAGES: r2().bucket });
+  return request.mock.calls[0]![0];
+}
+
+function stored(db: DatabaseSync, columns: string) {
+  return db.prepare(`SELECT ${columns} FROM articles ORDER BY id`).all();
+}
+
+let db: DatabaseSync;
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2026-12-25T12:00:00Z") });
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  db = migrate();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+const job = (id: string, position: string, metadata = {}) => ({
+  id,
+  created: "2026-12-23T17:19:48+00:00",
+  metadata: {
+    position,
+    status: "open",
+    deadline_date: "2027-02-15",
+    institutions: [{ value: "Uppsala U. (main)" }],
+    description: "<div>Three positions.</div><div>Apply online.</div>",
+    ...metadata,
+  },
+});
+
+const event = (id: string, deadline: string | null) => ({
+  id,
+  title: "Spring School on Superstring Theory | (smr 4345)",
+  url: `//indico.ictp.it/event/${id}/`,
+  location: "ICTP",
+  description: "<p>The call is open.</p>",
+  startDate: { date: "2027-04-05", time: "08:00:00" },
+  endDate: { date: "2027-04-09", time: "22:00:00" },
+  deadlineDate: deadline && { date: deadline, time: "00:00:00" },
+  modificationDate: { date: "2026-11-20", time: "11:18:49.957547" },
+});
+
+describe("INSPIRE", () => {
+  it("stores an open position as a call with its place and deadline", async () => {
+    const url = await check(db, "INSPIRE", { hits: { hits: [job("1", "PhD in Theory")] } });
+
+    expect(url.searchParams.get("rank")).toBe("PHD");
+    expect(stored(db, "title, link, description, author, label, deadline")).toEqual([
+      {
+        title: "PhD in Theory · Uppsala U.",
+        link: "https://inspirehep.net/jobs/1",
+        description: "Three positions. Apply online.",
+        author: "Uppsala U.",
+        label: "call",
+        deadline: lastSecond("2027-02-15"),
+      },
+    ]);
+  });
+
+  it("leaves out closed positions, prizes and studentships only for China", async () => {
+    await check(db, "INSPIRE", {
+      hits: {
+        hits: [
+          job("1", "Closed PhD", { status: "closed" }),
+          job("2", "Annual Thesis Prize 2026"),
+          job("3", "QMUL–CSC PhD Studentship"),
+          job("4", "PhD in Cosmology"),
+        ],
+      },
+    });
+
+    expect(stored(db, "guid")).toEqual([{ guid: "4" }]);
+  });
+
+  it("follows a deadline that the source moves", async () => {
+    await check(db, "INSPIRE", { hits: { hits: [job("1", "PhD")] } });
+    await check(db, "INSPIRE", {
+      hits: { hits: [job("1", "PhD", { deadline_date: "2027-03-01" })] },
+    });
+
+    expect(stored(db, "deadline")).toEqual([{ deadline: lastSecond("2027-03-01") }]);
+  });
+});
+
+describe("ICTP", () => {
+  it("stores an event with its dates, place and deadline", async () => {
+    await check(db, "ICTP", { results: [event("11419", "2027-02-15")] });
+
+    expect(stored(db, "title, link, description, label, published_at, deadline")).toEqual([
+      {
+        title: "Spring School on Superstring Theory",
+        link: "https://indico.ictp.it/event/11419/",
+        description: expect.stringMatching(
+          /^5.9 de abril de 2027, ICTP, Trieste\. The call is open\.$/u,
+        ),
+        label: "event",
+        published_at: Date.parse("2026-11-20T11:18:49Z") / 1000,
+        deadline: lastSecond("2027-02-15"),
+      },
+    ]);
+  });
+
+  it("keeps an event until the end of its last day, and none without a deadline", async () => {
+    await check(db, "ICTP", {
+      results: [event("1", "2026-12-24"), event("2", "2026-12-25"), event("3", null)],
+    });
+
+    expect(stored(db, "guid")).toEqual([{ guid: "2" }]);
+  });
+});
+
+describe("SBF", () => {
+  const ADMISSIONS = 456;
+  const OPENINGS = 458;
+
+  const post = (title: string, text: string, details = {}) => ({
+    date_gmt: "2026-12-17T12:00:00",
+    title: { rendered: title },
+    link: "https://www.sbfisica.org.br/post",
+    categories: [ADMISSIONS],
+    content: { rendered: `<p>${text}</p>` },
+    ...details,
+  });
+
+  it.each([
+    [
+      "As inscrições estão abertas até o dia 31 de janeiro de 2027. Aulas em 1 de março de 2027.",
+      "2027-01-31",
+    ],
+    ["Inscrições de 7 DE DEZEMBRO DE 2026 a 15 DE JANEIRO DE 2027", "2027-01-15"],
+    ["O prazo para candidatura é 1º de janeiro de 2027.", "2027-01-01"],
+    ["As inscrições vão até o dia 22/12.", "2026-12-22"],
+    ["As inscrições vão até 7/1.", "2027-01-07"],
+    [
+      "Inscrições: de 02/12/2026 a 21/12/2026 com prioridade. Data final para inscrições dia 25/01/2027.",
+      "2027-01-25",
+    ],
+  ])("reads the deadline of «%s»", async (text, day) => {
+    await check(db, "SBF Brasil", [post("Mestrado em Física", text)]);
+
+    expect(stored(db, "label, deadline")).toEqual([{ label: "call", deadline: lastSecond(day) }]);
+  });
+
+  it("does not take an academic term for a deadline", async () => {
+    await check(db, "SBF Brasil", [
+      post("Doutorado", "Estão abertas as inscrições para o Processo Seletivo 2027/1."),
+      post("Mestrado", "Inscrições para a turma de 1/2027."),
+    ]);
+
+    expect(stored(db, "deadline")).toEqual([{ deadline: null }, { deadline: null }]);
+  });
+
+  it("keeps admissions and student calls, and leaves out postdocs and other openings", async () => {
+    await check(db, "SBF Brasil", [
+      post("Processo seletivo PPGFIS", ""),
+      post("Escola de Verão", "", { categories: [OPENINGS] }),
+      post("Bolsa de pós-doutorado", ""),
+      post("Concurso para professor", "", { categories: [OPENINGS] }),
+    ]);
+
+    expect(stored(db, "title")).toEqual([
+      { title: "Processo seletivo PPGFIS" },
+      { title: "Escola de Verão" },
+    ]);
+  });
+
+  it("stores a call posted twice once, with the deadline of the newest post", async () => {
+    await check(db, "SBF Brasil", [
+      post("Escola de Verão", "Inscrições até 25/01/2027."),
+      post("Escola de Verão", "Inscrições até 10/01/2027.", { date_gmt: "2026-12-03T12:00:00" }),
+    ]);
+
+    expect(stored(db, "deadline")).toEqual([{ deadline: lastSecond("2027-01-25") }]);
+  });
+});
+
+it.each([
+  ["INSPIRE", "INSPIRE respondió con un formato inesperado."],
+  ["ICTP", "Indico respondió con un formato inesperado."],
+  ["SBF Brasil", "La SBF respondió con un formato inesperado."],
+])("records that %s changed its format", async (name, reason) => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+
+  await check(db, name, { message: "moved" });
+
+  expect(db.prepare("SELECT last_error FROM sources WHERE name = ?").get(name)).toEqual({
+    last_error: reason,
+  });
+});

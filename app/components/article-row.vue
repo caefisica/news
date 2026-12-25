@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { Article } from "#shared/types/news";
-import { isoDate, shortDate } from "~/utils/dates";
+import { isoDate, shortDate, shortDeadline } from "~/utils/dates";
 import { dotClass } from "~/utils/sources";
 
 const props = defineProps<{
   article: Article;
+  dateShown: "published_at" | "deadline";
   selected: boolean;
   tabbable: boolean;
   // With a detail panel the row selects; without one it is a link to the original.
@@ -16,8 +17,13 @@ const emit = defineEmits<{ select: [] }>();
 const { isSaved, toggle } = useSavedArticles();
 const saved = computed(() => isSaved(props.article.id));
 const tag = computed(() => articleTag(props.article));
-const date = computed(() => shortDate(props.article.published_at, props.now));
-const iso = computed(() => isoDate(props.article.published_at) ?? undefined);
+const closes = computed(() => props.dateShown === "deadline");
+const date = computed(() =>
+  closes.value
+    ? shortDeadline(props.article.deadline)
+    : shortDate(props.article.published_at, props.now),
+);
+const iso = computed(() => isoDate(props.article[props.dateShown] ?? null) ?? undefined);
 const tabindex = computed(() => (props.tabbable ? 0 : -1));
 
 const mainAttrs = computed(() =>
@@ -46,7 +52,9 @@ const mainAttrs = computed(() =>
       </span>
       <span class="row-meta">
         <span v-if="tag" class="tag" :class="{ 'tag-accent': tag.accent }">{{ tag.text }}</span>
-        <time v-if="date" class="row-date" :datetime="iso">{{ date }}</time>
+        <time v-if="date" class="row-date" :datetime="iso"
+          ><span v-if="closes" class="sr-only">Cierra el </span>{{ date }}</time
+        >
         <span v-if="wide && saved" class="row-saved">
           <Icon name="solar:bookmark-bold" size="16" />
           <span class="sr-only">Guardado</span>
