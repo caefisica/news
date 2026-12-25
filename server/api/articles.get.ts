@@ -8,9 +8,9 @@ const UNDATED_CALL_DAYS = 30;
 const LIMA_OFFSET = 5 * 3600;
 const DAY = 86_400;
 
-// The calls still open. The undated ones go first: most are Peruvian, and their
-// deadline is in the call itself. The label is checked for the dated ones too,
-// because a news item can state a deadline.
+// The calls still open. The undated ones go first, because their deadline is only
+// in the call itself and can be near. The label is checked for the dated ones
+// too, because a news item can state a deadline.
 const CALLS = {
   condition: `((deadline >= unixepoch() AND label IN ('call', 'event'))
     OR (label = 'call' AND deadline IS NULL

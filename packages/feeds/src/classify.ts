@@ -18,7 +18,7 @@ const CRITERIA = {
   policy:
     "A law, regulation, budget, funding decision or agreement that affects how science or research is done.",
   news: "News about physics, mathematics, earth, space, nuclear or other natural science and technology: results, methods, instruments, discoveries, researchers' awards.",
-  skip: "Institutional publicity: ceremonies, anniversaries, greetings, condolences, sports, student life, campus works, coverage of past events, agreements between agencies to expand opportunities, school-leaver scholarships such as Beca 18 and their exams, lists and dates, personal success stories, or topics unrelated to science and research.",
+  skip: "Institutional publicity: ceremonies, anniversaries, greetings, condolences, sports, student life, campus works, coverage of past events, agreements between agencies to expand opportunities, school-leaver scholarships such as Beca 18 and their exams, lists and dates, announcements of who won or was selected for a scholarship, meetings between institutions, personal success stories, or topics unrelated to science and research.",
 };
 
 type Choice = keyof typeof CRITERIA & Label;

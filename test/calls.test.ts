@@ -72,6 +72,18 @@ const item = (text: string) => `<rss version="2.0"><channel><item>
   <description><![CDATA[<p>${"Requisitos de la beca. ".repeat(20)}${text}</p>]]></description>
 </item></channel></rss>`;
 
+const announcement = (title: string, tags: string[], text = "") => `<item>
+  <title>${title}</title>
+  <link>https://example.org/${encodeURIComponent(title)}</link>
+  <pubDate>Mon, 07 Dec 2026 09:00:00 +0000</pubDate>
+  ${tags.map((tag) => `<category>${tag}</category>`).join("")}
+  <description>Cut short… Read More »</description>
+  <content:encoded><![CDATA[<p>${text}</p>]]></content:encoded>
+</item>`;
+
+const hyperspace = (...items: string[]) =>
+  `<rss version="2.0"><channel>${items.join("")}</channel></rss>`;
+
 describe("INSPIRE", () => {
   it("stores an open position as a call with its place and deadline", async () => {
     const url = await check(db, "INSPIRE", { hits: { hits: [job("1", "PhD in Theory")] } });
@@ -243,6 +255,54 @@ describe("Spanish calls", () => {
     await check(db, "OGCRI-UNMSM", item("Fecha límite de postulación: 11 de enero de 2027"));
 
     expect(stored(db, "deadline")).toEqual([{ deadline: lastSecond("2027-01-11") }]);
+  });
+});
+
+describe("Hyperspace", () => {
+  it.each([
+    ["Applications should be made before the 24th January 2027.", "2027-01-24"],
+    ["Please apply by February 1st, 2027, for the best chances of funding.", "2027-02-01"],
+    ["We accept applications until the deadline on January 15 2027 for Fall 2027.", "2027-01-15"],
+    [
+      "The application deadline for non-EU/EEA nationals is 1 April 2027 (and 31 January 2027 for a scholarship).",
+      "2027-04-01",
+    ],
+    ["Registrations are open and will close on January 14.", "2027-01-14"],
+    ["Deadline: May 1, 2027 Expected starting date: August 1, 2027", "2027-05-01"],
+  ])("reads the deadline of «%s»", async (text, day) => {
+    await check(db, "Hyperspace", hyperspace(announcement("PhD position", ["Jobs", "PhD"], text)));
+
+    expect(stored(db, "description, deadline")).toEqual([
+      { description: text, deadline: lastSecond(day) },
+    ]);
+  });
+
+  it.each([
+    "You can apply if you obtain your degree before the start of the contract on 1 November 2027.",
+    "Application Deadline: October 17, 2028",
+    "The deadline is in January 2027.",
+  ])("reads none in «%s»", async (text) => {
+    await check(db, "Hyperspace", hyperspace(announcement("PhD position", ["Jobs", "PhD"], text)));
+
+    expect(stored(db, "deadline")).toEqual([{ deadline: null }]);
+  });
+
+  it("keeps positions for students and schools, and leaves out the rest", async () => {
+    await check(
+      db,
+      "Hyperspace",
+      hyperspace(
+        announcement("Master students, Nijmegen", ["Jobs", "MSc"]),
+        announcement("Exchange of researchers", ["Jobs", "faculty", "PhD", "postdoc"]),
+        announcement("Summer School, Les Houches", ["Conferences"]),
+        announcement("Thermodynamics workshop", ["Conferences", "PhD"]),
+      ),
+    );
+
+    expect(stored(db, "title")).toEqual([
+      { title: "Master students, Nijmegen" },
+      { title: "Summer School, Les Houches" },
+    ]);
   });
 });
 

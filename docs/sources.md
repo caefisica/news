@@ -96,14 +96,14 @@ Each check stores a deadline that the source has moved.
 - **SBF** ([`kinds/sbf.ts`](../packages/feeds/src/kinds/sbf.ts)). Postdocs and
   jobs are left out. The deadline is read from the Portuguese text.
 
-The `gobpe` and `blogspot` feeds carry calls too, among other news, and the
-model labels them. Their deadline is read from the whole Spanish text, not from
-the summary.
+The `gobpe`, `blogspot` and `hyperspace` feeds carry calls too, and the model
+labels them. Their deadline is read from the whole text, not from the summary.
 
-[`deadline.ts`](../packages/feeds/src/deadline.ts) reads a deadline from text.
-It takes the last date that follows a phrase such as `prazo`, `postular … hasta`
-or `cierre de convocatoria`. The deadline is `NULL` when the text states none,
-for example when it only links to the call.
+[`deadline.ts`](../packages/feeds/src/deadline.ts) reads a deadline from text in
+Portuguese, Spanish or English. It takes the last date that follows a phrase
+such as `prazo`, `postular … hasta`, `cierre de convocatoria` or `apply by`. A
+date more than a year after the post is ignored. The deadline is `NULL` when the
+text states none, for example when it only links to the call.
 
 ## Parsers
 
@@ -120,6 +120,7 @@ it: `unknown parser "<key>"`.
 | `aps`          | APS Physics. It strips the author line and the "Published" footer from the summary.                  |
 | `wordpress`    | WordPress feeds. It strips the "appeared first on" footer from the summary.                          |
 | `physicsworld` | Physics World. It skips sponsored posts, quizzes and podcasts.                                       |
+| `hyperspace`   | Hyperspace. It keeps the PhD and master's positions, and the meetings with "school" in the title.    |
 
 Every kind returns a normalized article (`guid`, `title`, `link`, `description`,
 `author`, `image`, `published_at`, and `deadline` when the source states one).
