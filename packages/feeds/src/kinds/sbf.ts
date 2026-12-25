@@ -6,6 +6,8 @@ import { fetchJson, listFrom } from "./json";
 const ADMISSIONS = 456;
 const FOR_STUDENTS = /mestrado|doutorado|escola|school|ver[ãa]o|bolsa/iu;
 const FOR_DOCTORS = /p[óo]s-?\s?dout|post-?doc|\bPD\b/iu;
+// Its schools are a source of their own.
+const FROM_SAIFR = /ICTP-SAIFR/iu;
 
 interface Post {
   date_gmt: string;
@@ -17,6 +19,7 @@ interface Post {
 
 const isForStudents = ({ categories, title }: Post) =>
   !FOR_DOCTORS.test(title.rendered) &&
+  !FROM_SAIFR.test(title.rendered) &&
   (categories.includes(ADMISSIONS) || FOR_STUDENTS.test(title.rendered));
 
 function toArticle(post: Post): Article {

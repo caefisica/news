@@ -57,7 +57,7 @@ export const SPANISH: Wording = {
     // el" is often the last day to accept a grant, not to apply for it.
     {
       pattern:
-        /(?:postular|postulaci|inscri|solicitud|convocatoria|plazo).{0,120}?(?:hasta|cierra|cerrar|finaliza|vence|culmina)/giu,
+        /(?:postular|postulaci|inscr[ií]|solicitud|convocatoria|plazo).{0,120}?(?:hasta|cierra|cerrar|finaliza|vence|culmina)/giu,
       reach: 45,
     },
     // A heading, which a list with the date of each university can follow.
