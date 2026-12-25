@@ -1,4 +1,6 @@
+import { deadlineIn, SPANISH } from "../../deadline";
 import { SourceError } from "../../errors";
+import { cleanText } from "../../text";
 import type { Article } from "../../types";
 import { profilePosts } from "./graphql";
 import { postTitle } from "./title";
@@ -45,6 +47,8 @@ export async function fetchInstagram(url: string): Promise<Article[]> {
     }
     const path = node.product_type === "clips" ? "reel" : "p";
     const caption = node.caption?.text?.trim() ?? "";
+    const postedAt = Math.floor(shortcodeTime(node.code).getTime() / 1000);
+
     return {
       guid: node.code,
       title: postTitle(caption, username),
@@ -52,7 +56,8 @@ export async function fetchInstagram(url: string): Promise<Article[]> {
       description: caption || null,
       author: null,
       image: node.display_uri,
-      published_at: Math.floor(shortcodeTime(node.code).getTime() / 1000),
+      published_at: postedAt,
+      deadline: deadlineIn(cleanText(caption), postedAt, SPANISH),
     };
   });
 }

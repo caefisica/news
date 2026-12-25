@@ -268,6 +268,7 @@ describe("SBF", () => {
       post("Escola de Verão", "", { categories: [OPENINGS] }),
       post("Bolsa de pós-doutorado", ""),
       post("Concurso para professor", "", { categories: [OPENINGS] }),
+      post("ICTP-SAIFR promove escola sobre neutrinos", ""),
     ]);
 
     expect(stored(db, "title")).toEqual([
@@ -323,6 +324,23 @@ describe("Spanish calls", () => {
     await check(db, "OGCRI-UNMSM", item("Fecha límite de postulación: 11 de enero de 2027"));
 
     expect(stored(db, "deadline")).toEqual([{ deadline: lastSecond("2027-01-11") }]);
+  });
+
+  it("reads the deadline of an Instagram caption", async () => {
+    const node = {
+      // The code gives the day of the post, 20 December 2026.
+      code: "DhMAxMFp19L",
+      user: { username: "derivate.pe" },
+      caption: { text: "¡Ampliamos!\n\nInscríbete o envía tu resumen hasta el 4 de enero." },
+      display_uri: "https://example.org/cover.jpg",
+    };
+    await check(db, "@derivate.pe", {
+      data: {
+        xig_user_by_username: { polaris_ordered_timeline_connection: { edges: [{ node }] } },
+      },
+    });
+
+    expect(stored(db, "deadline")).toEqual([{ deadline: lastSecond("2027-01-04") }]);
   });
 });
 

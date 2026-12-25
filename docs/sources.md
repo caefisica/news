@@ -100,11 +100,13 @@ Each check stores a deadline that the source has moved.
 - **ICTP-SAIFR** ([`kinds/saifr.ts`](../packages/feeds/src/kinds/saifr.ts)).
   Each event is a WordPress page. The dates and the deadline are read from the
   start of its text. A page without an open deadline is left out.
-- **SBF** ([`kinds/sbf.ts`](../packages/feeds/src/kinds/sbf.ts)). Postdocs and
-  jobs are left out. The deadline is read from the Portuguese text.
+- **SBF** ([`kinds/sbf.ts`](../packages/feeds/src/kinds/sbf.ts)). Postdocs, jobs
+  and the schools of ICTP-SAIFR, which has its own source, are left out. The
+  deadline is read from the Portuguese text.
 
-The `gobpe`, `blogspot` and `hyperspace` feeds carry calls too, and the model
-labels them. Their deadline is read from the whole text, not from the summary.
+The Instagram accounts and the `gobpe`, `blogspot` and `hyperspace` feeds carry
+calls too, and the model labels them. Their deadline is read from the whole
+text, not from the summary.
 
 [`deadline.ts`](../packages/feeds/src/deadline.ts) reads a deadline from text in
 Portuguese, Spanish or English. It takes the last date that follows a phrase
