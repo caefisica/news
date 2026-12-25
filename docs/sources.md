@@ -124,6 +124,9 @@ with who can apply and the dates of its current call. A programme is given while
 it accepts applications, with the label `call`. Its `deadline` is the last
 second in the programme's time zone.
 
+The same list makes the [pages in `/programas`](app.md) and their preview
+images. They show each programme all year, so do not change its `id`.
+
 - **Add one** only when a physics student in Peru can apply and get funding, and
   its page states the deadline. Take every date from that page, not from a list
   of scholarships.

@@ -27,6 +27,7 @@ function categoryCount(id: string): number {
 
 // The feed shows one view at a time, so exactly one sidebar item is current.
 const view = computed(() => {
+  if (route.path.startsWith("/programas/")) return "/programas";
   if (route.path !== "/") return route.path;
   const categories = queryCategories(route.query);
   const sourceIds = querySourceIds(route.query);
@@ -119,6 +120,12 @@ function onKeydown(event: KeyboardEvent) {
             >
               <Icon name="solar:calendar-linear" size="16" class="nav-icon" />
               <span class="nav-label">Convocatorias</span>
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/programas" class="nav-item" :aria-current="current('/programas')">
+              <Icon name="solar:square-academic-cap-linear" size="16" class="nav-icon" />
+              <span class="nav-label">Programas anuales</span>
             </NuxtLink>
           </li>
           <li>

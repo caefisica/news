@@ -1,8 +1,12 @@
 <script setup lang="ts">
-useSeoMeta({
-  title: "Convocatorias",
+import { CALLS_IMAGE } from "#shared/social-images";
+
+usePageMeta({
+  title: "Convocatorias de física abiertas",
   description:
     "Becas, doctorados, maestrías y escuelas de física con postulación abierta, por fecha de cierre.",
+  path: "/convocatorias",
+  image: CALLS_IMAGE,
 });
 
 const { sources, error, refresh } = await useSources();

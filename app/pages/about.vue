@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { CHECKS } from "~/utils/cadence";
 
-useSeoMeta({
+usePageMeta({
   title: "Acerca",
   description: "Agregador de noticias de física y ciencia para la comunidad científica peruana.",
+  path: "/about",
 });
 </script>
 
@@ -30,6 +31,11 @@ useSeoMeta({
           <NuxtLink to="/convocatorias" class="link">Convocatorias</NuxtLink> ordena por fecha de
           cierre lo que sigue abierto. La fecha se lee de cada fuente de forma automática. Antes de
           postular, confírmala en el original junto con los requisitos.
+        </p>
+        <p>
+          <NuxtLink to="/programas" class="link">Programas anuales</NuxtLink> reúne los programas en
+          el extranjero que abren cada año. Leemos sus fechas y requisitos a mano, en la página de
+          cada programa.
         </p>
         <p>
           La página de inicio muestra como máximo una noticia al día de cada medio extranjero. Para

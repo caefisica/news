@@ -6,13 +6,14 @@ The repository is a Bun workspace (`workspaces` in
 ```text
 app/                    Nuxt 4 interface
 server/api/             API routes
-server/routes/          the route that serves the copied covers
-shared/types/           the API types, read by the server and the app
+server/routes/          the copied covers, robots.txt and the sitemap
+server/middleware/      the redirect from the workers.dev address
+shared/                 the site's address, preview images and API types
 cloudflare.json         shared Cloudflare account configuration
 db/                     migrations and the D1 database name and id
 packages/feeds/         shared ingest logic (@news-reader/feeds)
 workers/ingest/         cron and queue worker that ingests the sources
-scripts/                migration, ingest and the scheduled checks
+scripts/                migration, ingest, preview images and scheduled checks
 test/                   Vitest tests
 docs/                   this documentation
 .github/                workflows, actions, issue template and CONTRIBUTING
@@ -20,14 +21,14 @@ docs/                   this documentation
 
 ## `app/`
 
-| Folder         | Contents                                                                                  |
-| -------------- | ----------------------------------------------------------------------------------------- |
-| `pages/`       | The routes. [Web app](app.md) lists them.                                                 |
-| `components/`  | Interface components, such as the sidebar, the article list and detail, and the search.   |
-| `composables/` | View filters, sources, saved articles and a media-query helper.                           |
-| `utils/`       | Dates, source colors, the check cadence and the guard that keeps shortcuts out of typing. |
-| `layouts/`     | The layout with the sidebar.                                                              |
-| `assets/css/`  | Global styles and design tokens.                                                          |
+| Folder         | Contents                                                                                |
+| -------------- | --------------------------------------------------------------------------------------- |
+| `pages/`       | The routes. [Web app](app.md) lists them.                                               |
+| `components/`  | Interface components, such as the sidebar, the article list and detail, and the search. |
+| `composables/` | View filters, sources, saved articles, page metadata and a media-query helper.          |
+| `utils/`       | Dates, source colors, the check cadence, the feed's metadata and the shortcut guard.    |
+| `layouts/`     | The layout with the sidebar.                                                            |
+| `assets/css/`  | Global styles and design tokens.                                                        |
 
 [Web app](app.md) describes how these pieces behave.
 
@@ -56,10 +57,11 @@ docs/                   this documentation
 | `types.ts`          | `Source`, `Article` and `Label`.                                  |
 | `index.ts`          | The package's public exports.                                     |
 
-The package also exposes `@news-reader/feeds/schedule` as a standalone import.
-The app reads it in [`app/utils/cadence.ts`](../app/utils/cadence.ts) to show
-the cadence. [Architecture](architecture.md) explains how the other pieces fit
-together.
+The app reads two modules of the package on their own, without the rest of the
+ingest: `@news-reader/feeds/schedule`, to show the cadence
+([`app/utils/cadence.ts`](../app/utils/cadence.ts)), and
+`@news-reader/feeds/programs`, for the pages in `/programas`.
+[Architecture](architecture.md) explains how the other pieces fit together.
 
 ## Configuration
 

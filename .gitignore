@@ -4,6 +4,7 @@ node_modules
 # build output
 /.output
 /.nuxt
+/public/og
 
 # Cloudflare tooling
 .cloudflare

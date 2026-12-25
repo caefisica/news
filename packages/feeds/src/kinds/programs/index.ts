@@ -1,5 +1,6 @@
 import { epochSeconds } from "../../text";
 import type { Article } from "../../types";
+import { programStage } from "./list";
 import type { Program } from "./list";
 
 function toArticle({ id, name, host, link, description, opensOn, deadline }: Program): Article {
@@ -18,12 +19,7 @@ function toArticle({ id, name, host, link, description, opensOn, deadline }: Pro
 
 // The programmes that accept applications at `now`, in epoch seconds.
 export function openPrograms(programs: Program[], now: number): Article[] {
-  return programs
-    .map(toArticle)
-    .filter(
-      ({ published_at, deadline }) =>
-        published_at && published_at <= now && deadline && deadline > now,
-    );
+  return programs.filter((program) => programStage(program, now) === "open").map(toArticle);
 }
 
 // The programmes whose next call can be out on `today`, a "2027-01-31" day.

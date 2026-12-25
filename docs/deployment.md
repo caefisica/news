@@ -30,8 +30,9 @@ failure of one worker does not cancel the others (`fail-fast: false`).
 The filter in the `changes` job lists the files each worker is built from. A
 worker is deployed when any of them changed:
 
-- `news` (root): `app`, `server`, `shared`, `packages/feeds`, `tsconfig.json`,
-  `nuxt.config.ts`, `cloudflare.config.ts` and `wrangler.config.ts`.
+- `news` (root): `app`, `public`, `server`, `shared`, `packages/feeds`,
+  `scripts/social-images.ts`, `tsconfig.json`, `nuxt.config.ts`,
+  `cloudflare.config.ts` and `wrangler.config.ts`.
 - `news-ingest`: `workers/ingest` and `packages/feeds`.
 
 `bun.lock`, `cloudflare.json`, `db/database.json`, [`mise.toml`](../mise.toml)
@@ -76,6 +77,24 @@ bucket. Complete these steps before the first deployment.
 6. Open **R2 object storage**, select **Create bucket**, and name it
    `news-images`. A different name goes in the `imageBucket` field of
    `cloudflare.json`.
+
+7. Put the site's address in [`shared/site.ts`](../shared/site.ts).
+
+## Change of domain
+
+1. Add the domain to the Cloudflare account, and wait until its zone is active.
+2. Add the domain to the `news` worker in
+   [`cloudflare.config.ts`](../cloudflare.config.ts) and deploy. Check that the
+   site answers there.
+3. Change `SITE_URL` in [`shared/site.ts`](../shared/site.ts) and deploy.
+   Canonical links, previews, `robots.txt` and the sitemap follow it.
+   [`canonical-host.ts`](../server/middleware/canonical-host.ts) then sends each
+   page of the `workers.dev` address to the same page of the domain. Keep that
+   address on for at least a year, so search engines carry the ranking over.
+4. Add the domain to Google Search Console and submit `/sitemap.xml`.
+
+The browser keeps saved articles by address, so readers do not find their
+`/guardados` on the new domain.
 
 ## API token
 
@@ -125,7 +144,7 @@ workflow, run `bun run db:migrate` from the repository root with
 - [`check-sources.yml`](../.github/workflows/check-sources.yml) runs
   [`scripts/check-sources.ts`](../scripts/check-sources.ts) daily. It reads the
   public `/api/sources` and fails when a source has had no successful fetch in
-  24 hours. GitHub emails the failure. A fork must change the URL in the script.
+  24 hours. GitHub emails the failure.
 - [`check-programs.yml`](../.github/workflows/check-programs.yml) runs
   [`scripts/check-programs.ts`](../scripts/check-programs.ts) on Mondays. It
   fails while a [yearly programme](sources.md#yearly-programmes) needs the dates

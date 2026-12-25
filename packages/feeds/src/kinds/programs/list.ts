@@ -17,6 +17,19 @@ export interface Program {
   renewOn: string;
 }
 
+export type ProgramStage = "upcoming" | "open" | "closed";
+
+// Whether the programme accepts applications at `now`, in epoch seconds.
+export function programStage({ opensOn, deadline }: Program, now: number): ProgramStage {
+  if (Date.parse(deadline) / 1000 <= now) return "closed";
+  return Date.parse(`${opensOn}T12:00:00Z`) / 1000 <= now ? "open" : "upcoming";
+}
+
+// The programme's page on the site. It serves every year's call.
+export function programPath({ id }: Program): string {
+  return `/programas/${id}`;
+}
+
 // Every date comes from the programme's own page.
 export const programs: Program[] = [
   {

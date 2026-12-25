@@ -2,9 +2,10 @@
 import { CADENCE as cadence } from "~/utils/cadence";
 import { dotClass } from "~/utils/sources";
 
-useSeoMeta({
+usePageMeta({
   title: "Fuentes",
   description: "De dónde salen los artículos de RSS para Físicos.",
+  path: "/sources",
 });
 
 const { sources, error, refresh } = await useSources();
