@@ -17,6 +17,7 @@ const INTERVAL_MINUTES: Record<SourceKind, number> = {
   openalex: API_INTERVAL_MINUTES,
   inspire: API_INTERVAL_MINUTES,
   indico: API_INTERVAL_MINUTES,
+  saifr: API_INTERVAL_MINUTES,
   sbf: API_INTERVAL_MINUTES,
 };
 

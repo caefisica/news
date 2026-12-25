@@ -4,6 +4,7 @@ import { fetchIndico } from "./indico";
 import { fetchInspire } from "./inspire";
 import { fetchInstagram } from "./instagram/fetch";
 import { fetchOpenAlex } from "./openalex";
+import { fetchSaifr } from "./saifr";
 import { fetchSbf } from "./sbf";
 
 // What ingest needs from a kind of source. How often each kind is checked is in
@@ -24,5 +25,6 @@ export const kinds: Record<SourceKind, Kind> = {
   },
   inspire: { fetch: (source) => fetchInspire(source.url), label: "call" },
   indico: { fetch: (source) => fetchIndico(source.url), label: "event" },
+  saifr: { fetch: (source) => fetchSaifr(source.url), label: "event" },
   sbf: { fetch: (source) => fetchSbf(source.url), label: "call" },
 };

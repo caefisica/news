@@ -41,7 +41,8 @@ docs/                   this documentation
 | `kinds/instagram/`  | Downloads the posts of an account and builds their titles.        |
 | `kinds/openalex.ts` | Reads a works query from OpenAlex.                                |
 | `kinds/inspire.ts`  | Reads PhD positions from INSPIRE.                                 |
-| `kinds/indico.ts`   | Reads the events of ICTP that accept applications.                |
+| `kinds/indico.ts`   | Reads the events of ICTP and UNI.                                 |
+| `kinds/saifr.ts`    | Reads the events of ICTP-SAIFR that accept applications.          |
 | `kinds/sbf.ts`      | Reads the calls of the SBF.                                       |
 | `kinds/json.ts`     | Downloads JSON for the kinds that read an API.                    |
 | `deadline.ts`       | Finds the last day to apply in Portuguese, Spanish or English.    |

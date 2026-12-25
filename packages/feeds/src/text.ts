@@ -82,6 +82,18 @@ export function epochSeconds(date: string | undefined): number | null {
   return Number.isNaN(ms) ? null : Math.floor(ms / 1000);
 }
 
+const daysInSpanish = new Intl.DateTimeFormat("es-PE", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+// "5–9 de abril de 2027", of two days at midnight UTC.
+export function dateRange(start: Date, end: Date): string {
+  return daysInSpanish.formatRange(start, end);
+}
+
 // The last second of a "2027-01-31" day for a reader in Lima.
 export function endOfDayInLima(day: string): number | null {
   return epochSeconds(`${day}T23:59:59-05:00`);

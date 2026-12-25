@@ -17,7 +17,8 @@ the parser already exists. Before you start, read the
 | Public Instagram account  | `instagram` | `NULL`                 |
 | OpenAlex works query      | `openalex`  | `NULL`                 |
 | INSPIRE jobs query        | `inspire`   | `NULL`                 |
-| ICTP Indico category      | `indico`    | `NULL`                 |
+| Indico category export    | `indico`    | `NULL`                 |
+| ICTP-SAIFR pages query    | `saifr`     | `NULL`                 |
 | SBF WordPress posts query | `sbf`       | `NULL`                 |
 
 [Sources](sources.md#parsers) describes each parser. If the feed needs another

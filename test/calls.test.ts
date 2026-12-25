@@ -60,7 +60,17 @@ const event = (id: string, deadline: string | null) => ({
   startDate: { date: "2027-04-05", time: "08:00:00" },
   endDate: { date: "2027-04-09", time: "22:00:00" },
   deadlineDate: deadline && { date: deadline, time: "00:00:00" },
+  creationDate: { date: "2026-10-01", time: "09:00:00.000000" },
   modificationDate: { date: "2026-11-20", time: "11:18:49.957547" },
+});
+
+// An event page of ICTP-SAIFR.
+const page = (id: number, text: string) => ({
+  id,
+  date_gmt: "2026-11-10T12:00:00",
+  title: { rendered: "School &#8211; Neutrino Physics" },
+  link: `https://www.ictp-saifr.org/${id}/`,
+  content: { rendered: text },
 });
 
 // A feed with one post, whose deadline comes after the part the summary keeps.
@@ -150,6 +160,64 @@ describe("ICTP", () => {
     });
 
     expect(stored(db, "guid")).toEqual([{ guid: "2" }]);
+  });
+});
+
+describe("UNI", () => {
+  it("stores an event of a server without deadlines, dated by its creation", async () => {
+    const school = {
+      ...event("183", null),
+      url: "https://indico.uni.edu.pe/event/183/",
+      location: "",
+      deadlineDate: undefined,
+      modificationDate: undefined,
+    };
+    await check(db, "UNI Eventos", { results: [school] });
+
+    expect(stored(db, "link, description, label, published_at, deadline")).toEqual([
+      {
+        link: "https://indico.uni.edu.pe/event/183/",
+        description: expect.stringMatching(/^5.9 de abril de 2027\. The call is open\.$/u),
+        label: "event",
+        published_at: Date.parse("2026-10-01T09:00:00Z") / 1000,
+        deadline: null,
+      },
+    ]);
+  });
+});
+
+describe("ICTP-SAIFR", () => {
+  it("stores an event with its dates, summary and deadline", async () => {
+    await check(db, "ICTP-SAIFR", [
+      page(
+        1,
+        `<p>&nbsp;</p><p>July 26 &#8211; August 6, 2027</p><p>ICTP-SAIFR, São Paulo, Brazil</p>
+        <h3>Home</h3><p>The study of neutrinos.</p><p>Organizers:</p><p>A. Person</p>
+        <p>Click HERE for online application</p><p>Application deadline: February 2, 2027</p>`,
+      ),
+    ]);
+
+    expect(stored(db, "title, link, description, label, deadline")).toEqual([
+      {
+        title: "School – Neutrino Physics",
+        link: "https://www.ictp-saifr.org/1/",
+        description: expect.stringMatching(
+          /^26 de julio.+6 de agosto de 2027, São Paulo\. The study of neutrinos\.$/u,
+        ),
+        label: "event",
+        deadline: lastSecond("2027-02-02"),
+      },
+    ]);
+  });
+
+  it("leaves out a page without an open deadline", async () => {
+    await check(db, "ICTP-SAIFR", [
+      page(1, "<p>March 15 – 26, 2027</p><p>Deadline: December 3, 2026</p>"),
+      page(2, "<p>July 26 – 30, 2027</p><p>Deadline:</p><p>Lecturers</p>"),
+      page(3, "<p>April 5 – 9, 2027</p><p>Deadline: February 4, 2027</p>"),
+    ]);
+
+    expect(stored(db, "guid")).toEqual([{ guid: "3" }]);
   });
 });
 
@@ -309,6 +377,7 @@ describe("Hyperspace", () => {
 it.each([
   ["INSPIRE", "INSPIRE respondió con un formato inesperado."],
   ["ICTP", "Indico respondió con un formato inesperado."],
+  ["ICTP-SAIFR", "ICTP-SAIFR respondió con un formato inesperado."],
   ["SBF Brasil", "La SBF respondió con un formato inesperado."],
 ])("records that %s changed its format", async (name, reason) => {
   vi.spyOn(console, "error").mockImplementation(() => {});
