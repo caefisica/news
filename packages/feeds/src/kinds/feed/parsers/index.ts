@@ -3,6 +3,7 @@ import type { FeedItem } from "../fetch";
 import { apsParser } from "./aps";
 import { blogspotParser } from "./blogspot";
 import { gobpeParser } from "./gobpe";
+import { hyperspaceParser } from "./hyperspace";
 import { identityParser } from "./identity";
 import { physicsworldParser } from "./physicsworld";
 import { wordpressParser } from "./wordpress";
@@ -15,6 +16,7 @@ const parsers: Record<string, Parser> = {
   wordpress: wordpressParser,
   blogspot: blogspotParser,
   gobpe: gobpeParser,
+  hyperspace: hyperspaceParser,
   physicsworld: physicsworldParser,
 };
 

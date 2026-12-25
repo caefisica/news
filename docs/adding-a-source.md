@@ -13,6 +13,7 @@ the parser already exists. Before you start, read the
 | `gob.pe` RSS search       | `feed`      | `gobpe`                |
 | WordPress feed            | `feed`      | `wordpress`            |
 | APS Physics               | `feed`      | `aps`                  |
+| Hyperspace feed           | `feed`      | `hyperspace`           |
 | Public Instagram account  | `instagram` | `NULL`                 |
 | OpenAlex works query      | `openalex`  | `NULL`                 |
 | INSPIRE jobs query        | `inspire`   | `NULL`                 |

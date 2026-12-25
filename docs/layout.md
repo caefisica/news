@@ -44,7 +44,7 @@ docs/                   this documentation
 | `kinds/indico.ts`   | Reads the events of ICTP that accept applications.                |
 | `kinds/sbf.ts`      | Reads the calls of the SBF.                                       |
 | `kinds/json.ts`     | Downloads JSON for the kinds that read an API.                    |
-| `deadline.ts`       | Finds the last day to apply in Portuguese and Spanish text.       |
+| `deadline.ts`       | Finds the last day to apply in Portuguese, Spanish or English.    |
 | `store.ts`          | Every SQL statement of the ingest.                                |
 | `images.ts`         | `keepImages`: copies covers to R2.                                |
 | `classify.ts`       | `classifyNew`: labels new articles with Workers AI.               |
