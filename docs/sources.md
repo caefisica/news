@@ -93,11 +93,17 @@ Each check stores a deadline that the source has moved.
 - **ICTP** ([`kinds/indico.ts`](../packages/feeds/src/kinds/indico.ts)). An
   event without a deadline, or with one that has passed, is left out. The
   summary starts with the dates and the place.
-- **SBF** ([`kinds/sbf/`](../packages/feeds/src/kinds/sbf)). Postdocs and jobs
-  are left out. The deadline is read from the Portuguese text
-  ([`deadline.ts`](../packages/feeds/src/kinds/sbf/deadline.ts)): the last date
-  that follows a word such as `inscrições` or `prazo`. It is `NULL` when the
-  post states none, for example when it only links to the call.
+- **SBF** ([`kinds/sbf.ts`](../packages/feeds/src/kinds/sbf.ts)). Postdocs and
+  jobs are left out. The deadline is read from the Portuguese text.
+
+The `gobpe` and `blogspot` feeds carry calls too, among other news, and the
+model labels them. Their deadline is read from the whole Spanish text, not from
+the summary.
+
+[`deadline.ts`](../packages/feeds/src/deadline.ts) reads a deadline from text.
+It takes the last date that follows a phrase such as `prazo`, `postular … hasta`
+or `cierre de convocatoria`. The deadline is `NULL` when the text states none,
+for example when it only links to the call.
 
 ## Parsers
 
@@ -116,7 +122,7 @@ it: `unknown parser "<key>"`.
 | `physicsworld` | Physics World. It skips sponsored posts, quizzes and podcasts.                                       |
 
 Every kind returns a normalized article (`guid`, `title`, `link`, `description`,
-`author`, `image`, `published_at`, and `deadline` for a call).
+`author`, `image`, `published_at`, and `deadline` when the source states one).
 
 - `identity` strips HTML tags from the summary. A summary longer than 300
   characters is cut there and ends with `…`. The date comes from `pubDate`,

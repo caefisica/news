@@ -15,7 +15,7 @@ export default defineEventHandler(async (event): Promise<{ articles: Article[] }
       FROM (
         SELECT *, row_number() OVER (PARTITION BY source_id ORDER BY deadline, id) AS position
         FROM visible_articles
-        WHERE deadline >= unixepoch() + ?
+        WHERE deadline >= unixepoch() + ? AND label IN ('call', 'event')
       )
       WHERE position <= ?
       ORDER BY deadline, id

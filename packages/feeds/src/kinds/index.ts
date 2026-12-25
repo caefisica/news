@@ -4,7 +4,7 @@ import { fetchIndico } from "./indico";
 import { fetchInspire } from "./inspire";
 import { fetchInstagram } from "./instagram/fetch";
 import { fetchOpenAlex } from "./openalex";
-import { fetchSbf } from "./sbf/index";
+import { fetchSbf } from "./sbf";
 
 // What ingest needs from a kind of source. How often each kind is checked is in
 // schedule.ts, which the web app also reads.

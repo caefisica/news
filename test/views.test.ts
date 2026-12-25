@@ -56,8 +56,9 @@ describe("GET /api/articles?view=calls", () => {
     add("ICTP", "january", { label: "event", deadline: now + 10 * DAY });
     add("INSPIRE", "expired", { label: "call", deadline: now - DAY });
     add("PRONABEC", "undated", { label: "call", published_at: now - 5 * DAY });
-    add("PRONABEC", "undated and old", { label: "call", published_at: now - 90 * DAY });
+    add("PRONABEC", "undated and old", { label: "call", published_at: now - 31 * DAY });
     add("PRONABEC", "news", { label: "news" });
+    add("PRONABEC", "news with a date", { label: "news", deadline: now + 20 * DAY });
 
     expect(await titles(articles, "/?view=calls")).toEqual(["undated", "january", "february"]);
   });
@@ -119,12 +120,13 @@ it("lists every article without a view", async () => {
 
 describe("GET /api/closing-soon", () => {
   it("gives the next deadlines, two for each source, and leaves time to apply", async () => {
-    add("INSPIRE", "tomorrow", { deadline: now + DAY });
-    add("INSPIRE", "first", { deadline: now + 4 * DAY });
-    add("INSPIRE", "second", { deadline: now + 5 * DAY });
-    add("INSPIRE", "third", { deadline: now + 6 * DAY });
-    add("ICTP", "school", { deadline: now + 20 * DAY });
+    add("INSPIRE", "tomorrow", { label: "call", deadline: now + DAY });
+    add("INSPIRE", "first", { label: "call", deadline: now + 4 * DAY });
+    add("INSPIRE", "second", { label: "call", deadline: now + 5 * DAY });
+    add("INSPIRE", "third", { label: "call", deadline: now + 6 * DAY });
+    add("ICTP", "school", { label: "event", deadline: now + 20 * DAY });
     add("PRONABEC", "undated", { label: "call" });
+    add("PRONABEC", "news", { label: "news", deadline: now + 4 * DAY });
 
     expect(await titles(closingSoon)).toEqual(["first", "second", "school"]);
   });
