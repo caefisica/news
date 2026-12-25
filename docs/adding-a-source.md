@@ -14,12 +14,16 @@ the parser already exists. Before you start, read the
 | WordPress feed            | `feed`      | `wordpress`            |
 | APS Physics               | `feed`      | `aps`                  |
 | Hyperspace feed           | `feed`      | `hyperspace`           |
+| Quantiki feed             | `feed`      | `quantiki`             |
 | Public Instagram account  | `instagram` | `NULL`                 |
 | OpenAlex works query      | `openalex`  | `NULL`                 |
 | INSPIRE jobs query        | `inspire`   | `NULL`                 |
 | Indico category export    | `indico`    | `NULL`                 |
 | ICTP-SAIFR pages query    | `saifr`     | `NULL`                 |
 | SBF WordPress posts query | `sbf`       | `NULL`                 |
+
+A yearly programme that announces its dates only on its own page is not a new
+source. Add it to the [list of programmes](sources.md#yearly-programmes).
 
 [Sources](sources.md#parsers) describes each parser. If the feed needs another
 one, write it in

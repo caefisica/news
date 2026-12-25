@@ -4,6 +4,8 @@ import { fetchIndico } from "./indico";
 import { fetchInspire } from "./inspire";
 import { fetchInstagram } from "./instagram/fetch";
 import { fetchOpenAlex } from "./openalex";
+import { openPrograms } from "./programs/index";
+import { programs } from "./programs/list";
 import { fetchSaifr } from "./saifr";
 import { fetchSbf } from "./sbf";
 
@@ -27,4 +29,5 @@ export const kinds: Record<SourceKind, Kind> = {
   indico: { fetch: (source) => fetchIndico(source.url), label: "event" },
   saifr: { fetch: (source) => fetchSaifr(source.url), label: "event" },
   sbf: { fetch: (source) => fetchSbf(source.url), label: "call" },
+  programs: { fetch: async () => openPrograms(programs, Date.now() / 1000), label: "call" },
 };

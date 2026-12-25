@@ -1,4 +1,12 @@
-export type SourceKind = "feed" | "instagram" | "openalex" | "inspire" | "indico" | "saifr" | "sbf";
+export type SourceKind =
+  | "feed"
+  | "instagram"
+  | "openalex"
+  | "inspire"
+  | "indico"
+  | "saifr"
+  | "sbf"
+  | "programs";
 
 export interface Source {
   id: number;

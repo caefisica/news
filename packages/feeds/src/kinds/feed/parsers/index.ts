@@ -6,6 +6,7 @@ import { gobpeParser } from "./gobpe";
 import { hyperspaceParser } from "./hyperspace";
 import { identityParser } from "./identity";
 import { physicsworldParser } from "./physicsworld";
+import { quantikiParser } from "./quantiki";
 import { wordpressParser } from "./wordpress";
 
 export type Parser = (item: FeedItem) => Article;
@@ -18,6 +19,7 @@ const parsers: Record<string, Parser> = {
   gobpe: gobpeParser,
   hyperspace: hyperspaceParser,
   physicsworld: physicsworldParser,
+  quantiki: quantikiParser,
 };
 
 // A key no parser has is a mistake in the sources table, so the source fails

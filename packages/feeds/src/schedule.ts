@@ -19,6 +19,7 @@ const INTERVAL_MINUTES: Record<SourceKind, number> = {
   indico: API_INTERVAL_MINUTES,
   saifr: API_INTERVAL_MINUTES,
   sbf: API_INTERVAL_MINUTES,
+  programs: API_INTERVAL_MINUTES,
 };
 
 // Pick the sources to fetch on the cron run scheduled at `scheduledTime`

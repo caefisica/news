@@ -3,6 +3,8 @@ import type { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ingestSource } from "../packages/feeds/src/index";
+import { openPrograms, programsToRenew } from "../packages/feeds/src/kinds/programs/index";
+import { programs } from "../packages/feeds/src/kinds/programs/list";
 import { d1, migrate, r2 } from "./db";
 
 const lastSecond = (day: string) => Date.parse(`${day}T23:59:59-05:00`) / 1000;
@@ -91,7 +93,26 @@ const announcement = (title: string, tags: string[], text = "") => `<item>
   <content:encoded><![CDATA[<p>${text}</p>]]></content:encoded>
 </item>`;
 
-const hyperspace = (...items: string[]) =>
+// A Quantiki item gives its fields and then its body, as HTML.
+const field = (label: string, value: string) =>
+  `<div class="field field-name-x"><div>${label}:&nbsp;</div><div>${value}</div></div>`;
+
+const quantikiPost = (path: string, title: string, fields: string) => `<item>
+  <title>${title}</title>
+  <link>https://www.quantiki.org/${path}/${encodeURIComponent(title)}</link>
+  <pubDate>Wed, 23 Dec 2026 07:35:14 +0000</pubDate>
+  <dc:creator>someone</dc:creator>
+  <description><![CDATA[${fields}<div class="field field-name-body"><p>Funded for four years. Apply by 1 May 2027.</p></div>]]></description>
+</item>`;
+
+const position = (title: string, type: string) =>
+  quantikiPost(
+    "position",
+    title,
+    field("Application deadline", "Friday, January 8, 2027") + field("Job type", type),
+  );
+
+const feed = (...items: string[]) =>
   `<rss version="2.0"><channel>${items.join("")}</channel></rss>`;
 
 describe("INSPIRE", () => {
@@ -356,7 +377,7 @@ describe("Hyperspace", () => {
     ["Registrations are open and will close on January 14.", "2027-01-14"],
     ["Deadline: May 1, 2027 Expected starting date: August 1, 2027", "2027-05-01"],
   ])("reads the deadline of «%s»", async (text, day) => {
-    await check(db, "Hyperspace", hyperspace(announcement("PhD position", ["Jobs", "PhD"], text)));
+    await check(db, "Hyperspace", feed(announcement("PhD position", ["Jobs", "PhD"], text)));
 
     expect(stored(db, "description, deadline")).toEqual([
       { description: text, deadline: lastSecond(day) },
@@ -368,7 +389,7 @@ describe("Hyperspace", () => {
     "Application Deadline: October 17, 2028",
     "The deadline is in January 2027.",
   ])("reads none in «%s»", async (text) => {
-    await check(db, "Hyperspace", hyperspace(announcement("PhD position", ["Jobs", "PhD"], text)));
+    await check(db, "Hyperspace", feed(announcement("PhD position", ["Jobs", "PhD"], text)));
 
     expect(stored(db, "deadline")).toEqual([{ deadline: null }]);
   });
@@ -377,7 +398,7 @@ describe("Hyperspace", () => {
     await check(
       db,
       "Hyperspace",
-      hyperspace(
+      feed(
         announcement("Master students, Nijmegen", ["Jobs", "MSc"]),
         announcement("Exchange of researchers", ["Jobs", "faculty", "PhD", "postdoc"]),
         announcement("Summer School, Les Houches", ["Conferences"]),
@@ -389,6 +410,80 @@ describe("Hyperspace", () => {
       { title: "Master students, Nijmegen" },
       { title: "Summer School, Les Houches" },
     ]);
+  });
+});
+
+describe("Quantiki", () => {
+  it("takes the deadline from its field and leaves the fields out of the summary", async () => {
+    await check(db, "Quantiki", feed(position("Quantum walks in Galway", "PhD")));
+
+    expect(stored(db, "description, author, deadline")).toEqual([
+      {
+        description: "Funded for four years. Apply by 1 May 2027.",
+        author: null,
+        deadline: lastSecond("2027-01-08"),
+      },
+    ]);
+  });
+
+  it("keeps positions for students and schools, and leaves out the rest", async () => {
+    const dates = field("Registration deadline", "Monday, March 1, 2027");
+    await check(
+      db,
+      "Quantiki",
+      feed(
+        position("Internship in Taiwan", "Other"),
+        position("International School of Physics seeks a lecturer", "Professorship"),
+        position("Quantum codes in Melbourne", "PostDoc"),
+        quantikiPost("conference", "Winter School on Sensing", dates),
+        quantikiPost("conference", "Workshop on Metrology", dates),
+      ),
+    );
+
+    expect(stored(db, "title, deadline")).toEqual([
+      { title: "Internship in Taiwan", deadline: lastSecond("2027-01-08") },
+      { title: "Winter School on Sensing", deadline: lastSecond("2027-03-01") },
+    ]);
+  });
+});
+
+describe("yearly programmes", () => {
+  const summer = {
+    id: "summer",
+    name: "Programa de verano",
+    host: "CERN, Suiza",
+    link: "https://example.org/summer",
+    description: "Para estudiantes.",
+    opensOn: "2026-12-01",
+    deadline: "2027-01-21T23:59:59+01:00",
+    renewOn: "2027-12-01",
+  };
+
+  it("gives a programme while it is open, and each year as a new call", () => {
+    const given = (time: string, program = summer) =>
+      openPrograms([program], Date.parse(time) / 1000).map(({ guid }) => guid);
+
+    expect(given("2026-11-30T12:00:00Z")).toEqual([]);
+    expect(given("2026-12-01T12:00:00Z")).toEqual(["summer-2027"]);
+    expect(given("2027-01-21T22:59:58Z")).toEqual(["summer-2027"]);
+    expect(given("2027-01-21T22:59:59Z")).toEqual([]);
+
+    const renewed = { ...summer, opensOn: "2027-12-01", deadline: "2028-01-20T23:59:59+01:00" };
+    expect(given("2027-12-02T12:00:00Z", renewed)).toEqual(["summer-2028"]);
+  });
+
+  it("asks for new dates from the day the next call can be out", () => {
+    expect(programsToRenew([summer], "2027-11-30")).toEqual([]);
+    expect(programsToRenew([summer], "2027-12-01")).toEqual([summer]);
+  });
+
+  it("lists each programme once, with readable dates in order", () => {
+    expect(new Set(programs.map(({ id }) => id)).size).toBe(programs.length);
+
+    for (const { id, opensOn, deadline, renewOn } of programs) {
+      expect(Date.parse(opensOn), id).toBeLessThan(Date.parse(deadline));
+      expect(Date.parse(deadline), id).toBeLessThan(Date.parse(renewOn));
+    }
   });
 });
 

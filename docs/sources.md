@@ -4,7 +4,7 @@ A source is one row of the `sources` table (see [database](database.md)). Two
 columns decide how it is processed:
 
 - `kind` says how the articles are fetched and read: `feed`, `instagram`,
-  `openalex`, `inspire`, `indico`, `saifr` or `sbf`.
+  `openalex`, `inspire`, `indico`, `saifr`, `sbf` or `programs`.
 - `parser` says how each item of a feed is read. Other kinds leave it `NULL`.
 
 The kinds registry is in
@@ -104,15 +104,35 @@ Each check stores a deadline that the source has moved.
   and the schools of ICTP-SAIFR, which has its own source, are left out. The
   deadline is read from the Portuguese text.
 
-The Instagram accounts and the `gobpe`, `blogspot` and `hyperspace` feeds carry
-calls too, and the model labels them. Their deadline is read from the whole
-text, not from the summary.
+The Instagram accounts and the `gobpe`, `blogspot`, `hyperspace` and `quantiki`
+feeds carry calls too, and the model labels them. Their deadline is read from
+the whole text, not from the summary. Quantiki states it in a field.
 
 [`deadline.ts`](../packages/feeds/src/deadline.ts) reads a deadline from text in
 Portuguese, Spanish or English. It takes the last date that follows a phrase
 such as `prazo`, `postular … hasta`, `cierre de convocatoria` or `apply by`. A
 date more than a year after the post is ignored. The deadline is `NULL` when the
 text states none, for example when it only links to the call.
+
+## Yearly programmes
+
+`kind = 'programs'` gives the yearly programmes abroad, such as the summer
+programme of CERN, that announce their dates only on their own page. It
+downloads nothing. The programmes are in
+[`kinds/programs/list.ts`](../packages/feeds/src/kinds/programs/list.ts), each
+with who can apply and the dates of its current call. A programme is given while
+it accepts applications, with the label `call`. Its `deadline` is the last
+second in the programme's time zone.
+
+- **Add one** only when a physics student in Peru can apply and get funding, and
+  its page states the deadline. Take every date from that page, not from a list
+  of scholarships.
+- **Renew one** by changing its dates and any fact of the description that
+  changed. The year of the deadline is part of the `guid`, so the new call is a
+  new article.
+
+`renewOn` is the day the next call is likely to be out. From that day the
+[weekly check](deployment.md#other-automation) fails until the dates change.
 
 ## Parsers
 
@@ -130,6 +150,7 @@ it: `unknown parser "<key>"`.
 | `wordpress`    | WordPress feeds. It strips the "appeared first on" footer from the summary.                          |
 | `physicsworld` | Physics World. It skips sponsored posts, quizzes and podcasts.                                       |
 | `hyperspace`   | Hyperspace. It keeps the PhD and master's positions, and the meetings with "school" in the title.    |
+| `quantiki`     | Quantiki. It keeps the PhD and master's positions, the internships and the schools.                  |
 
 Every kind returns a normalized article (`guid`, `title`, `link`, `description`,
 `author`, `image`, `published_at`, and `deadline` when the source states one).
