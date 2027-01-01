@@ -26,14 +26,18 @@ function kindOf(source: Source): Kind {
 const complete = (a: Article) => Boolean(a.guid && a.title && a.link);
 
 async function recordFailure(source: Source, db: D1Database, err: unknown): Promise<void> {
-  console.error(
-    `[${source.name}] check failed: ${err instanceof Error ? err.message : String(err)}`,
-  );
-  const reason =
-    err instanceof SourceError
-      ? err.message
-      : "No se pudo revisar la fuente por un error inesperado.";
-  await store.recordError(db, source.id, reason);
+  const log = `[${source.name}] check failed: ${err instanceof Error ? err.message : String(err)}`;
+
+  // A source that does not answer is no error of this code. check-sources
+  // fails when one has stayed away for a day.
+  if (err instanceof SourceError) {
+    console.warn(log);
+    await store.recordError(db, source.id, err.message);
+    return;
+  }
+
+  console.error(log);
+  await store.recordError(db, source.id, "No se pudo revisar la fuente por un error inesperado.");
 }
 
 // Checks one source: fetch, store, copy covers, label. The source is read

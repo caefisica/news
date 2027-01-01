@@ -419,11 +419,11 @@ describe("ingestSource", () => {
   });
 
   it("logs and stores a fetch failure", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     const db = await ingest("/missing");
 
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("[Prueba] check failed"));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("[Prueba] check failed"));
     expect(
       db.prepare("SELECT last_error, last_fetched_at FROM sources WHERE name = 'Prueba'").get(),
     ).toEqual({
