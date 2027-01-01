@@ -14,7 +14,8 @@ export default defineConfig({
     entrypoint: "src/index.ts",
     observability: {
       enabled: true,
-      headSamplingRate: 1,
+      redactQueryString: true,
+      issues: { enabled: true },
     },
     triggers: [
       triggers.scheduled({
