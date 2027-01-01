@@ -13,7 +13,8 @@ export default defineConfig({
     entrypoint: "./.output/server/index.mjs",
     observability: {
       enabled: true,
-      headSamplingRate: 1,
+      redactQueryString: true,
+      issues: { enabled: true },
     },
     env: {
       ASSETS: bindings.assets(),
